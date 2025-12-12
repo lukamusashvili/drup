@@ -263,7 +263,7 @@
                 selected
               {% endif %}
             >
-              {{ language.endonym_name | capitalize }}
+              {{ language.endonym_name | slice: 0, 3 | upcase }}
             </option>
           {%- endfor -%}
         </select>

@@ -1,28 +1,44 @@
 {% comment %}
   Product 3D Viewer Section - Optimized Version
 {% endcomment %}
-
-<div class="product-3d-viewer section spacing-style color-{{ section.settings.color_scheme }} relative"
-     style="{% render 'spacing-style', settings: section.settings %}">
-  
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'swiper-bundle.min.js' | asset_url }}" defer></script>
+{% liquid
+  case section.settings.content_width
+    when 'content-center-aligned'
+      assign content_width = 'page-width'
+    when 'content-full-width'
+      assign content_width = 'full-width'
+  endcase
+%}
+<div
+  class="product-3d-viewer section section--{{ content_width }} spacing-style color-{{ section.settings.color_scheme }} relative"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
   <div class="page-width">
-    {% if section.settings.title != blank %}
-      <h2 class="product-3d-viewer__title {{ section.settings.title_size }} text-{{ section.settings.title_alignment }}">
-        {{ section.settings.title }}
-      </h2>
-    {% endif %}
-
     <div class="product-3d-viewer__container">
       <!-- 3D Viewer Container -->
-      <div id="product-3d-viewer" 
-           class="product-3d-viewer__canvas"
-           style="width: 100%; height: {{ section.settings.viewer_height }}px; border: 1px solid #ddd; border-radius: 8px;">
+      <div
+        id="product-3d-viewer"
+        class="product-3d-viewer__canvas"
+        style="width: 100%; height: {{ section.settings.viewer_height }}px; border: 1px solid #333333;"
+      >
         <div class="viewer-top-overlay">
           <div class="bg-picker">
             <div class="bg-picker__title">Select canvas background color</div>
             <div class="bg-picker__swatches" id="bg-swatch-group">
-              <button class="color-swatch selected" data-color="#1D1D1D" style="--swatch:#1D1D1D" aria-label="Dark Gray"></button>
-              <button class="color-swatch" data-color="#D9D9D9" style="--swatch:#D9D9D9" aria-label="Light Gray"></button>
+              <button
+                class="color-swatch selected"
+                data-color="#333333"
+                style="--swatch:#333333"
+                aria-label="Dark Gray"
+              ></button>
+              <button
+                class="color-swatch"
+                data-color="#D9D9D9"
+                style="--swatch:#D9D9D9"
+                aria-label="Light Gray"
+              ></button>
               <button class="color-swatch" data-color="#FF0000" style="--swatch:#FF0000" aria-label="Red"></button>
               <button class="color-swatch" data-color="#C3FF00" style="--swatch:#C3FF00" aria-label="Lime"></button>
               <button class="color-swatch" data-color="#006FFF" style="--swatch:#006FFF" aria-label="Blue"></button>
@@ -31,123 +47,378 @@
           </div>
         </div>
         <div class="viewer-overlay">
-          <label class="show-mask-toggle"><input type="checkbox" id="show-mask"> Show Mask</label>
+          <label class="show-mask-toggle">
+            <input type="checkbox" id="show-mask">
+            <svg
+              class="corner-frame"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <path d="M15 5.19617V3.96893C15 2.29718 13.6446 0.941772 11.972 0.941772H10.9946"
+                    stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M1 5.19617V3.96893C1 2.29718 2.35541 0.941772 4.02796 0.941772H5.03053"
+                    stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 8.61072V11.9153C15 13.5878 13.6446 14.9432 11.972 14.9432H10.9946"
+                    stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M1 8.61072V11.9153C1 13.5878 2.35541 14.9432 4.02796 14.9432H5.03053"
+                    stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- hidden checkmark -->
+              <path class="checkmark" d="M4 8 L7 11 L12 5"
+                stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="maskToggleText">Show Mask</span>
+          </label>
+          <p>You can apply your design to the templates and see how they look</p>
         </div>
       </div>
 
       <!-- Controls Panel -->
-      <div class="product-3d-viewer__controls">
-        <h3>Customize Your Product</h3>
-        
+      <div class="product-3d-viewer__controls" style="height: {{ section.settings.viewer_height }}px;">
+        <div class="product-3d-viewer__texts">
+          {% if section.settings.title != blank %}
+            <h2 class="product-3d-viewer__title">
+              {{ section.settings.title }}
+            </h2>
+          {% endif %}
+          {% if section.settings.description != blank %}
+            <p class="product-3d-viewer__description">
+              {{ section.settings.description }}
+            </p>
+          {% endif %}
+        </div>
         <!-- Image Upload -->
         <div class="control-group">
           <div class="upload-cards">
             <div id="front-card" class="upload-card selected" role="button" tabindex="0">
-              <div class="upload-card__header">
-                <div class="upload-card__title">Front +10₾</div>
-                <button type="button" id="front-upload-btn" class="btn btn-front">Upload</button>
-                <input type="file" id="front-upload" accept="image/*" hidden>
-              </div>
-              <div class="upload-card__status">
-                <span id="front-image-status">No image</span>
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <div class="upload-card__header">
+                    <div class="upload-card__title">Front <span>+10₾</span></div>
+                    <div class="upload-card__btn-txt">
+                      <button type="button" id="front-upload-btn" class="btn btn-front">
+                        {{ 'upload-icon.svg' | inline_asset_content }}
+                        Upload
+                      </button>
+                      <span>Max 24MB</span>
+                    </div>
+                    <input type="file" id="front-upload" accept="image/*" hidden>
+                  </div>
+                </div>
+                <div class="flip-card-back">
+                  <div class="flip-card-back__top">
+                    <p>Front</p>
+                    <span>Selected</span>
+                  </div>
+                  <div class="flip-card-back__bot">
+                    <div id="front-preview-container"></div>
+                    <div class="image-delete-button">
+                      <button type="button" id="front-delete-btn" class="btn btn-front btn-delete">
+                        {{ 'delete-btn-icon.svg' | inline_asset_content }}
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <div class="upload-card__status">
+                    <span id="front-image-status">No image</span>
+                  </div>
+                </div>
               </div>
             </div>
             <div id="back-card" class="upload-card" role="button" tabindex="0">
-              <div class="upload-card__header">
-                <div class="upload-card__title">Back +10₾</div>
-                <button type="button" id="back-upload-btn" class="btn btn-back">Upload</button>
-                <input type="file" id="back-upload" accept="image/*" hidden>
-              </div>
-              <div class="upload-card__status">
-                <span id="back-image-status">No image</span>
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <div class="upload-card__header">
+                    <div class="upload-card__title">Back <span>+10₾</span></div>
+                    <div class="upload-card__btn-txt">
+                      <button type="button" id="back-upload-btn" class="btn btn-back">
+                        {{ 'upload-icon.svg' | inline_asset_content }}
+                        Upload
+                      </button>
+                      <span>Max 24MB</span>
+                    </div>
+                    <input type="file" id="back-upload" accept="image/*" hidden>
+                  </div>
+                </div>
+                <div class="flip-card-back">
+                  <div class="flip-card-back__top">
+                    <p>Back</p>
+                    <span>Selected</span>
+                  </div>
+                  <div class="flip-card-back__bot">
+                    <div id="back-preview-container"></div>
+                    <div class="image-delete-button">
+                      <button type="button" id="back-delete-btn" class="btn btn-back btn-delete">
+                        {{ 'delete-btn-icon.svg' | inline_asset_content }}
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <div class="upload-card__status">
+                    <span id="back-image-status">No image</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        
-        
         <!-- Image Controls -->
-        <div class="control-group">
+        <div class="control-group image-controls">
           <h4>Image Control settings</h4>
-          <label>Scale: <span id="scale-value">100%</span></label>
-          <input type="range" id="scale-slider" min="25" max="200" value="100">
-          
-          <label>X Offset: <span id="x-value">0px</span></label>
+          <label for="scale-slider">Scale: <span id="scale-value">100%</span></label>
+          <input type="range" id="scale-slider" min="25" max="175" value="100">
+
+          <label for="x-slider">X Offset: <span id="x-value">0px</span></label>
           <input type="range" id="x-slider" min="-500" max="500" value="0">
-          
-          <label>Y Offset: <span id="y-value">0px</span></label>
+
+          <label for="y-slider">Y Offset: <span id="y-value">0px</span></label>
           <input type="range" id="y-slider" min="-500" max="500" value="0">
         </div>
-        
-        <!-- T-shirt Options -->
-        <div class="control-group">
-          <h4>T-shirt options</h4>
-          <label>Color</label>
-          <div class="tshirt-color-options" id="tshirt-color-options" role="group" aria-label="T-shirt color">
-            <button type="button" class="tshirt-color-swatch selected" data-color-name="White" data-hex="#FFFFFF" style="--swatch:#FFFFFF" aria-label="White"></button>
-            <button type="button" class="tshirt-color-swatch" data-color-name="Black" data-hex="#000000" style="--swatch:#000000" aria-label="Black"></button>
-            <button type="button" class="tshirt-color-swatch" data-color-name="Yellow" data-hex="#FFFF00" style="--swatch:#FFFF00" aria-label="Yellow"></button>
-            <button type="button" class="tshirt-color-swatch" data-color-name="Green" data-hex="#00FF00" style="--swatch:#00FF00" aria-label="Green"></button>
-            <button type="button" class="tshirt-color-swatch" data-color-name="Red" data-hex="#FF0000" style="--swatch:#FF0000" aria-label="Red"></button>
-          </div>
-
-          <label for="size-select">Size</label>
-          {% if product and product.options_with_values %}
-            {% assign size_option = nil %}
-            {% for option in product.options_with_values %}
-              {% if option.name == 'Size' %}
-                {% assign size_option = option %}
-              {% endif %}
-            {% endfor %}
-            {% if size_option %}
-              <select id="size-select" class="size-select">
-                {% for v in size_option.values %}
-                  <option value="{{ v | escape }}">{{ v }}</option>
-                {% endfor %}
-              </select>
-            {% else %}
-              <select id="size-select" class="size-select">
-                <option value="S">S</option>
-                <option value="M">M</option>
-                <option value="L">L</option>
-                <option value="XL">XL</option>
-              </select>
+        {% unless product.has_only_default_variant %}
+          <variant-picker
+            class="variant-picker spacing-style"
+            data-section-id="{{ section.id }}"
+            data-product-id="{{ product.id }}"
+            data-product-url="{{ product.url }}"
+            ref="mainVariantPicker"
+            {% if product.id == product.id %}
+              data-template-product-match="true"
             {% endif %}
-          {% else %}
-            <select id="size-select" class="size-select">
-              <option value="S">S</option>
-              <option value="M">M</option>
-              <option value="L">L</option>
-              <option value="XL">XL</option>
-            </select>
-          {% endif %}
-        </div>
-        
+            {% if request.visual_preview_mode %}
+              data-shopify-visual-preview
+            {% endif %}
+          >
+            <form class="variant-picker__form">
+              {%- for product_option in product.options_with_values -%}
+                {%- liquid
+                  assign fieldset_id = section.id | append: '-' | append: product.id | append: '-' | append: product_option.name | handleize
+                  assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
+                  assign longest_value = 0
+                -%}
+
+                <fieldset
+                  class="control-group image-controls"
+                  {{ option_id_attribute }}
+                >
+                  <h4>
+                    {{ product_option.name | escape -}}
+                  </h4>
+                  <div class="color-change-buttons">
+                    {% if product_option.name == 'Color' %}
+                      {%- for product_option_value in product_option.values -%}
+                        {% if product_option_value.size > longest_value and option_id_attribute %}
+                          {% assign longest_value = product_option_value.size %}
+                        {% endif %}
+                        {% assign full_string = product_option_value %}
+                        {% assign parts = full_string | split: ' ' %}
+                        {% assign color_name = parts[0] %}
+                        {% assign color_hex = parts[1] %}
+                        <button
+                          type="button"
+                          class="tshirt-color-swatch {% if forloop.first %}selected{%  endif %}"
+                          data-color-name="{{ color_name }}"
+                          data-hex="{{ color_hex }}"
+                          style="--swatch:{{ color_hex }}"
+                          aria-label="{{ color_name }}"
+
+                          data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                          data-option-value-id="{{ product_option_value.id }}"
+                          data-option-available="{{ product_option_value.available }}"
+                          data-connected-product-url="{{ product_option_value.product_url }}"
+                          {% if product_option_value.variant.id %}
+                            data-variant-id="{{ product_option_value.variant.id }}"
+                          {% endif %}
+                          {% if product_option_value.selected %}
+                            checked
+                          {% endif %}
+                        >
+                          {%- comment -%} Find the first variant that matches this color {%- endcomment -%}
+                          {% assign matching_variant = null %}
+                          {% for variant in product.variants %}
+                            {% if variant.option1 == product_option_value %}
+                              {% assign matching_variant = variant %}
+                              {% break %}
+                            {% endif %}
+                          {% endfor %}
+                          <img
+                            height="46"
+                            width="42"
+                            src="{{ matching_variant.featured_image | image_url: width: 84 }}"
+                          >
+                        </button>
+                      {%- endfor -%}
+                    {% elsif product_option.name == 'Size' %}
+                      {%- for product_option_value in product_option.values -%}
+                        {% if product_option_value.size > longest_value and option_id_attribute %}
+                          {% assign longest_value = product_option_value.size %}
+                        {% endif %}
+                        {% assign full_string = product_option_value %}
+                        <label class="tshirt-size-swatch">
+                          <input
+                            type="radio"
+                            name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
+                            value="{{ product_option_value | escape }}"
+                            aria-label="{{ product_option_value.name }}"
+                            {% if product_option_value.available == false %}
+                              aria-disabled="true"
+                            {% endif %}
+                            data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                            data-option-value-id="{{ product_option_value.id }}"
+                            data-option-available="{{ product_option_value.available }}"
+                            data-connected-product-url="{{ product_option_value.product_url }}"
+                            {% if product_option_value.variant.id %}
+                              data-variant-id="{{ product_option_value.variant.id }}"
+                            {% endif %}
+                            {% if product_option_value.selected %}
+                              checked
+                            {% endif %}
+                          >
+                          {% if variant_style == 'swatch' %}
+                            {% liquid
+                              assign featured_media = product_option_value.variant.featured_media
+
+                              # If the variant has no featured media, and we have a combined listing product, then fall back to
+                              # using the featured media of the child product that is linked to this option value.
+                              if featured_media == blank and product_option_value.product_url
+                                assign featured_media = product_option_value.variant.product.featured_media
+                              endif
+                            %}
+
+                            {% render 'swatch',
+                              swatch: product_option_value.swatch,
+                              variant_image: featured_media,
+                              mode: 'unscaled'
+                            %}
+                          {% else %}
+                            <span class="variant-option__button-label__text">{{ product_option_value | escape }}</span>
+                          {% endif %}
+                          {% render 'strikethrough-variant', product_option: product_option_value %}
+                        </label>
+                      {%- endfor -%}
+                    {% endif %}
+                  </div>
+                  {% if option_id_attribute %}
+                    {% style %}
+                      [data-option-id="{{ fieldset_id }}"] {
+                        --variant-ch: {{ longest_value }}ch;
+                      }
+                    {% endstyle %}
+                  {% endif %}
+                </fieldset>
+              {%- endfor -%}
+            </form>
+          </variant-picker>
+        {% endunless %}
+
         <!-- Submit Design -->
         <div class="submit-section">
-          <h4>Save Your Design</h4>
-          <div class="submit-controls">
-            <button id="submit-design" class="btn btn-submit" disabled>Submit</button>
-            <span id="submit-status" class="submit-status"></span>
-          </div>
-          <div class="purchase-actions">
-            <div class="qty-control">
-              <label for="quantity-input">Quantity</label>
-              <input id="quantity-input" type="number" min="1" value="1" />
+          <div class="submit-head">
+            <div class="submit-head__final-price">
+              <span>Final Price</span>
+              <div class="final-price-container">
+                <span id="final-price">33₾</span>
+                <span id="sale-price">24₾</span>
+              </div>
             </div>
-            <div class="purchase-buttons">
-              <button id="add-to-cart" class="btn btn-atc">Add to cart</button>
-              <button id="buy-now" class="btn btn-buy">Buy it now</button>
+            <div class="submit-head__quantity">
+              <label for="quantity-input">Select Quantity</label>
+              <div class="qty-control">
+                <div id="decrement-btn">-</div>
+                <input id="quantity-input" type="number" min="1" value="1">
+                <div id="increment-btn">+</div>
+              </div>
             </div>
           </div>
+          <div class="order-button">
+            <button type="button">Order</button>
+          </div>
+          <div class="flex justify-between submit-section__payment-info">
+            <img height="32" width="155" src="{{ 'payment-logos.png' | asset_url }}" alt="Payment logos">
+            <span> You can apply your design to the templates and see how they look </span>
+          </div>
+          <div class="accordion-container">
+            <button class="accordion">{{ section.settings.accordiont_title1 }}</button>
+            <div class="panel">
+              {{ section.settings.accordiont_text1 }}
+            </div>
+
+            <button class="accordion">{{ section.settings.accordiont_title2 }}</button>
+            <div class="panel">
+              {{ section.settings.accordiont_text2 }}
+            </div>
+
+            <button class="accordion">{{ section.settings.accordiont_title3 }}</button>
+            <div class="panel">
+              {{ section.settings.accordiont_text3 }}
+            </div>
+          </div>
+
+          {% comment %}
+            <div class="submit-controls">
+              <button id="submit-design" class="btn btn-submit" disabled>Submit</button>
+              <span id="submit-status" class="submit-status"></span>
+            </div>
+            <div class="purchase-actions">
+              <div class="purchase-buttons">
+                <button id="add-to-cart" class="btn btn-atc">Add to cart</button>
+                <button id="buy-now" class="btn btn-buy">Buy it now</button>
+              </div>
+            </div>
+          {% endcomment %}
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="drup-product-information">
+    <div class="drup-product-information__left">
+      <div class="drup-product-information__desc">
+        <h3 class="drup-product-information__desc--title">Description</h3>
+        <p>
+          Transform your vision into a custom DRUP hoodie. Upload your art—front, back, or both—and sculpt it live with
+          our 3D editor. Drag, resize, rotate, and watch it pop on premium cotton-blend hoodies in colors like Jet
+          Stream mint or Begonia coral. Spin the 3D model to nail every angle. Opt-in to share your design, and we’ll
+          craft pro mockups for our site and socials, fueling #DRUPDrops. Create a hoodie that screams you—unleash it
+          now.
+        </p>
+      </div>
+      <div class="drup-product-information__desc">
+        <h3 class="drup-product-information__desc--title">Copyright</h3>
+        <p>
+          Your designs, your rules—but let’s keep it legal. By uploading, you confirm you own the artwork or have rights
+          to use it. DRUP respects intellectual property and won’t print copyrighted material without permission. Opt-in
+          to share? We’ll feature your hoodie in #DRUPDrops with credit, but you retain ownership. Questions or
+          disputes? Hit us at legal@drup.ge Create boldly, print responsibly—your art stays yours, showcased in Eerie
+          Black elegance.
+        </p>
+      </div>
+    </div>
+    <div class="drup-product-information__right">
+      <div class="drup-product-information__desc">
+        <h3 class="drup-product-information__desc--title">Item Details</h3>
+        <p>
+          <span>Material:</span> Premium cotton-poly blend, soft yet durable. <span>Styles:</span> Pullover or zip-up,
+          unisex fit.
+
+          <span>Sizes:</span> XS-3XL, true-to-size.
+
+          <span>Colors:</span> Choose from Chinese Black, Eerie Black, Dark Charcoal, Jet Stream, Begonia, and more.
+
+          <span>Print:</span> High-resolution, fade-resistant, front/back custom designs.
+
+          <span>Care:</span> Machine wash cold, tumble dry low. Crafted for comfort and creativity, your hoodie's built
+          to last. Preview in 3D, tweak live, and wear your art with swagger.
+        </p>
       </div>
     </div>
   </div>
 </div>
 
-<script type="application/json" id="product-json">{{ product | json }}</script>
+<script type="application/json" id="product-json">
+  {{ product | json }}
+</script>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -166,9 +437,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const backUploadInput = document.getElementById("back-upload");
   const frontUploadBtn = document.getElementById("front-upload-btn");
   const backUploadBtn = document.getElementById("back-upload-btn");
+  const frontDeleteBtn = document.getElementById("front-delete-btn");
+  const backDeleteBtn = document.getElementById("back-delete-btn");
   const frontCard = document.getElementById("front-card");
   const backCard = document.getElementById("back-card");
+  const frontPreviewContainer = document.getElementById("front-preview-container");
+  const backPreviewContainer = document.getElementById("back-preview-container");
   const showMask = document.getElementById("show-mask");
+  const maskText = document.getElementById('maskToggleText');
   const frontImageStatus = document.getElementById("front-image-status");
   const backImageStatus = document.getElementById("back-image-status");
   const submitButton = document.getElementById("submit-design");
@@ -176,6 +452,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const tshirtColorSwatches = document.querySelectorAll('.tshirt-color-swatch');
   const sizeSelect = document.getElementById('size-select');
   const quantityInput = document.getElementById('quantity-input');
+  const decrementBtn = document.getElementById('decrement-btn');
+  const incrementBtn = document.getElementById('increment-btn');
   const addToCartBtn = document.getElementById('add-to-cart');
   const buyNowBtn = document.getElementById('buy-now');
 
@@ -507,29 +785,121 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       };
       reader.readAsDataURL(file);
+
+      // ---- Image Preview ----
+      const previewContainer = document.getElementById(`${side}-preview-container`);
+      if (!previewContainer) return;
+
+      // Clear old preview
+      previewContainer.innerHTML = "";
+
+      const img = document.createElement("img");
+
+      const readerForPreview = new FileReader();
+      readerForPreview.onload = function (e) {
+        img.src = e.target.result;
+        img.src = URL.createObjectURL(file);
+        img.onload = () => {
+          // Create dimension element
+          const dimensions = document.createElement("span");
+          dimensions.textContent = `${img.naturalWidth}x${img.naturalHeight}`;
+
+          // Create size element
+          const fileSize = (file.size / 1024 / 1024).toFixed(2);
+          const sizeInfo = document.createElement("span");
+          sizeInfo.textContent = `${fileSize}MB`;
+
+          // Create title element
+          const title = document.createElement("div");
+          title.textContent = file.name;
+
+          // Create wrapper for dimensions and size
+          const infoRow = document.createElement("div");
+          infoRow.appendChild(sizeInfo);
+          infoRow.appendChild(dimensions);
+
+          // Create metadata container
+          const metaContainer = document.createElement("div");
+          metaContainer.appendChild(title);
+          metaContainer.appendChild(infoRow);
+
+          // Append image and metadata to preview container
+          previewContainer.appendChild(img);
+          previewContainer.appendChild(metaContainer);
+        };
+      };
+      readerForPreview.readAsDataURL(file);
     };
 
     frontUploadInput?.addEventListener('change', (event) => handleUpload(event.target.files[0], 'front'));
     backUploadInput?.addEventListener('change', (event) => handleUpload(event.target.files[0], 'back'));
 
+    frontDeleteBtn?.addEventListener('click', () => {
+      frontImageTexture = null;
+      frontUploadInput.value = '';
+      frontPreviewContainer.innerHTML = '';
+      updateModelTexture();
+    });
+    backDeleteBtn?.addEventListener('click', () => {
+      backImageTexture = null;
+      backUploadInput.value = '';
+      backPreviewContainer.innerHTML = '';
+      updateModelTexture();
+    });
     // Mask visibility
-    if (showMask) showMask.addEventListener('change', updateModelTexture);
+    if (showMask) {
+      showMask.addEventListener('change', () => {
+        updateModelTexture();
+    
+        if (maskText) {
+          maskText.textContent = showMask.checked ? 'Hide Mask' : 'Show Mask';
+        }
+      });
+    }
+    function updateTrack(range) {
+      const min = +range.min;
+    const max = +range.max;
+    const val = +range.value;
+    const mid = (max + min) / 2;
 
+    // convert value positions to percentages
+    const midPercent = ((mid - min) / (max - min)) * 100;
+    const valPercent = ((val - min) / (max - min)) * 100;
+
+    let left = midPercent;
+    let right = midPercent;
+
+    if (val >= mid) {
+      right = valPercent;
+    } else {
+      left = valPercent;
+    }
+
+    // set track gradient
+    range.style.background = `linear-gradient(to right,
+      #CCCCCC ${left}%,
+      #FFC700 ${left}%,
+      #FFC700 ${right}%,
+      #CCCCCC ${right}%)`;
+    }
     // Unified slider events
     scaleSlider?.addEventListener('input', (e) => {
       controlState[currentPlacement].scale = e.target.value;
       scaleValue.textContent = e.target.value + '%';
       updateModelTexture();
+      updateTrack(scaleSlider);
     });
     xSlider?.addEventListener('input', (e) => {
       controlState[currentPlacement].x = e.target.value;
       xValue.textContent = e.target.value + 'px';
       updateModelTexture();
+      updateTrack(xSlider);
     });
     ySlider?.addEventListener('input', (e) => {
       controlState[currentPlacement].y = e.target.value;
       yValue.textContent = e.target.value + 'px';
       updateModelTexture();
+      updateTrack(ySlider);
     });
 
     // Submit button
@@ -834,439 +1204,962 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     container.innerHTML = items.join('');
   }
+
+  decrementBtn.addEventListener('click', () => {
+    quantityInput.stepDown();
+  });
+  
+  incrementBtn.addEventListener('click', () => {
+    quantityInput.stepUp();
+  });
+
+  let accordions = document.getElementsByClassName("accordion");
+  
+
+  for (let i = 0; i < accordions.length; i++) {
+    accordions[i].addEventListener("click", function() {
+      this.classList.toggle("active");
+      var panel = this.nextElementSibling;
+      if (panel.style.display === "block") {
+        panel.style.display = "none";
+      } else {
+        panel.style.display = "block";
+      }
+    });
+  }
 });
 </script>
 
 {% stylesheet %}
-.product-3d-viewer {
-  padding: 2rem 0;
-}
-
-.product-3d-viewer__title {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.product-3d-viewer__container {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-.product-3d-viewer__canvas {
-  background: #f8f9fa;
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-}
-
-.viewer-top-overlay {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-}
-
-.bg-picker {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-}
-
-.bg-picker__title {
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 400;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.25);
-}
-
-.bg-picker__swatches {
-  display: flex;
-  gap: 10px;
-}
-
-.color-swatch {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid #333333;
-  background: var(--swatch);
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.color-swatch:hover {
-  transform: translateY(-1px);
-}
-
-.color-swatch.selected {
-  border-color: #ffffff;
-}
-
-.viewer-overlay {
-  color: #ffffff;
-  cursor: pointer;
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  z-index: 2;
-  background: #171717;
-  padding: 20px 10px;
-}
-
-.viewer-overlay input[type="checkbox"] {
-  margin-right: 0.5rem;
-}
-
-.product-3d-viewer__controls {
-  background: #f8f9fa;
-  padding: 1.5rem;
-  border-radius: 8px;
-  border: 1px solid #dee2e6;
-}
-
-.product-3d-viewer__controls h3 {
-  margin: 0 0 1.5rem 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.control-group {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #dee2e6;
-}
-
-.control-group:last-child {
-  border-bottom: none;
-}
-
-.control-group h4 {
-  margin: 0 0 0.75rem 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #495057;
-}
-
-.control-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #495057;
-  font-size: 0.9rem;
-}
-
-.control-group input[type="file"],
-.control-group select {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  background: white;
-  margin-bottom: 0.5rem;
-}
-
-.control-group input[type="range"] {
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  background: #dee2e6;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  margin-bottom: 0.5rem;
-}
-
-.control-group input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #007bff;
-  cursor: pointer;
-}
-
-.control-group input[type="checkbox"] {
-  margin-right: 0.5rem;
-}
-
-#product-3d-viewer .tshirt-color-options {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 0.75rem;
-}
-
-#product-3d-viewer .tshirt-color-swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid #333333;
-  background: var(--swatch);
-  cursor: pointer;
-}
-
-#product-3d-viewer .tshirt-color-swatch.selected {
-  outline: 2px solid #6f42c1;
-}
-
-.purchase-actions {
-  margin-top: 1rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-.qty-control input[type="number"] {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-}
-
-.purchase-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.btn-atc {
-  background: #111827;
-  color: #fff;
-}
-
-.btn-buy {
-  background: #16a34a;
-  color: #fff;
-}
-
-.btn-atc:disabled,
-.btn-buy:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-#front-image-status,
-#back-image-status {
-  font-size: 0.8rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 3px;
-  font-weight: 500;
-  margin-left: 0.5rem;
-}
-
-.has-image {
-  color: #155724;
-  background: #d4edda;
-  border: 1px solid #c3e6cb;
-}
-
-.no-image {
-  color: #dc3545;
-  background: #f8d7da;
-  border: 1px solid #f5c6cb;
-}
-
-.download-section {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #dee2e6;
-  text-align: center;
-}
-
-.download-section h4 {
-  margin: 0 0 1rem 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #495057;
-}
-
-.download-buttons {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.btn {
-  flex: 1;
-  padding: 0.75rem 1rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.btn-front {
-  background: #28a745;
-  color: white;
-}
-
-.btn-front:hover {
-  background: #218838;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
-}
-
-.btn-back {
-  background: #17a2b8;
-  color: white;
-}
-
-.btn-back:hover {
-  background: #138496;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3);
-}
-
-.submit-section {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #dee2e6;
-}
-
-.submit-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.btn-submit {
-  background: #6f42c1;
-  color: white;
-}
-
-.btn-submit:hover {
-  background: #59359a;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(111, 66, 193, 0.3);
-}
-
-.submit-status {
-  font-size: 0.85rem;
-  color: #6c757d;
-}
-
-.saved-design {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #dee2e6;
-}
-
-.design-display {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.design-item {
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 0.5rem 1rem;
-  align-items: center;
-}
-
-.design-label {
-  font-weight: 600;
-}
-
-.design-thumb {
-  grid-column: 1 / -1;
-  max-width: 220px;
-  height: auto;
-  border: 1px solid #dee2e6;
-  border-radius: 4px;
-}
-
-.upload-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.upload-card {
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 0.75rem;
-  background: #fff;
-}
-
-.upload-card.selected {
-  outline: 2px solid #6f42c1;
-}
-
-.upload-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.upload-card__title {
-  font-weight: 600;
-}
-
-.upload-card__status {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: #6c757d;
-}
-
-@media (max-width: 768px) {
-  .product-3d-viewer__container {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  .drup-product-information {
+    background-color: #1d1d1d;
+    border: 1px solid #333333;
+    padding: 20px;
+    margin: 60px 0;
+    display: flex;
+    gap: 20px;
   }
-  
-  .product-3d-viewer__controls {
-    order: -1;
-  }
-  
-  .download-buttons {
+  .drup-product-information__left {
+    display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 20px;
   }
-}
+
+  .drup-product-information__desc--title {
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .accordion-container {
+    padding: 20px 20px 0 12px;
+    border: 1px solid #333333;
+    background-color: #1d1d1d;
+  }
+  .accordion {
+    color: #fff;
+    cursor: pointer;
+    padding-bottom: 7px;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    width: 100%;
+    border-bottom: 1px solid #333333;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    text-align: left;
+    outline: none;
+    background-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .accordion::after {
+    content: '\002B';
+    color: #fff;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-style: Bold;
+    font-size: 24px;
+    float: right;
+    margin-left: 5px;
+  }
+
+  .accordion.active:after {
+    content: '\2212';
+  }
+
+  .accordion.active {
+    margin-bottom: 10px;
+  }
+
+  .panel {
+    padding: 0 18px;
+    display: none;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .submit-section__payment-info {
+    margin-bottom: 10px;
+  }
+
+  .submit-section__payment-info img {
+    max-width: 155px;
+  }
+
+  .submit-section__payment-info span {
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 12px;
+    color: #7e7e7e;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .justify-between {
+    justify-content: space-between;
+  }
+  .product-3d-viewer {
+    padding: 2rem 0;
+  }
+
+  .product-3d-viewer__texts {
+    font-family: 'MabryPro Regular' sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    text-align: left;
+    margin-bottom: 30px;
+  }
+
+  .product-3d-viewer__title {
+    margin-bottom: 10px;
+    font-size: 32px;
+    font-weight: 400;
+  }
+
+  .product-3d-viewer__description {
+    margin: 0 0;
+  }
+
+  .product-3d-viewer__container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .product-3d-viewer__canvas {
+    background: #f8f9fa;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .viewer-top-overlay {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  .bg-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+  }
+
+  .bg-picker__title {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 400;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .bg-picker__swatches {
+    display: flex;
+    gap: 13px;
+  }
+
+  .color-swatch {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1px solid #333333;
+    background: var(--swatch);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    opacity: 40%;
+  }
+
+  .color-swatch:hover {
+    transform: translateY(-1px);
+    opacity: 100%;
+  }
+
+  .color-swatch.selected {
+    border-color: #ffffff;
+  }
+
+  .corner-frame {
+    width: 20px;
+    height: 20px;
+    border-radius: 2px;
+    transition: background 0.2s ease;
+    margin: 0 4px 0 0;
+  }
+
+  /* CHECKED STATE */
+  .show-mask-toggle input[type='checkbox']:checked + .corner-frame {
+    background: white; /* switch bg */
+  }
+  .checkmark {
+    opacity: 0;
+  }
+  /* show tick when checked */
+  .show-mask-toggle input[type='checkbox']:checked + .corner-frame > .checkmark {
+    opacity: 1;
+  }
+  .viewer-overlay {
+    color: #ffffff;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 16px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .viewer-overlay p {
+    font-size: 12px;
+    line-height: 100%;
+    color: #7e7e7e;
+    margin: 0;
+  }
+
+  .viewer-overlay label {
+    background-color: #171717;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  #maskToggleText {
+    min-width: 72px;
+    display: inline-block;
+  }
+
+  .viewer-overlay input[type='checkbox'] {
+    visibility: hidden;
+    position: absolute;
+  }
+
+  .product-3d-viewer__controls {
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 1.5rem 0;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+
+  .product-3d-viewer__controls::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+
+  .product-3d-viewer__controls h3 {
+    margin: 0 0 1.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .control-group {
+    margin-bottom: 10px;
+  }
+
+  .image-controls,
+  .image-controls-color,
+  .variant-option {
+    background-color: #1d1d1d;
+    border: 1px solid #333333;
+    padding: 20px;
+  }
+
+  .image-controls h4,
+  .variant-option legend {
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 100%;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+
+  .image-controls-color h4 {
+    margin-bottom: 20px;
+  }
+  .control-group:last-child {
+    border-bottom: none;
+  }
+
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    color: #fff;
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 100%;
+  }
+
+  .control-group label span {
+    border: 1px solid #333333;
+    padding: 4px 10px;
+  }
+  .control-group input[type='file'],
+  .control-group select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    background: white;
+    margin-bottom: 0.5rem;
+  }
+
+  input[type='range'] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 2px;
+    background: #cccccc;
+    border-radius: 1px;
+    position: relative;
+    outline: none;
+    padding: 0;
+  }
+
+  /* Track */
+  input[type='range']::-webkit-slider-runnable-track {
+    -webkit-appearance: none;
+    height: 2px;
+    background: transparent; /* painted with JS */
+  }
+  input[type='range']::-moz-range-track {
+    height: 2px;
+    background: transparent;
+  }
+
+  /* Thumb */
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d9d9d9;
+    cursor: pointer;
+    margin-top: -4px; /* align with thin track */
+    position: relative;
+    z-index: 2;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffc700;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Center marker (4x4px circle) */
+  input[type='range']::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d9d9d9;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+  }
+  .control-group input[type='checkbox'] {
+    margin-right: 0.5rem;
+  }
+
+  #product-3d-viewer .tshirt-color-options {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 0.75rem;
+  }
+
+  .tshirt-color-swatch,
+  .tshirt-size-swatch {
+    position: relative;
+    padding: 32px 40px;
+    background-color: transparent;
+    border: 1px solid #333333;
+    cursor: pointer;
+    opacity: 20%;
+    transition: 0.3ms all ease-in;
+  }
+
+  .tshirt-size-swatch {
+    padding: 30px 20px;
+  }
+
+  .tshirt-color-swatch:hover,
+  .tshirt-color-swatch.selected,
+  .tshirt-size-swatch:hover,
+  .tshirt-size-swatch.selected,
+  .tshirt-size-swatch:has(input[type='radio']:checked) {
+    opacity: 100%;
+  }
+
+  .tshirt-size-swatch > .variant-option__button-label__text {
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    text-align: center;
+    color: #fff;
+    border: unset;
+  }
+
+  .tshirt-size-swatch input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .color-change-buttons {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .color-change-buttons:has(.tshirt-size-swatch) {
+    gap: 12px;
+  }
+
+  .purchase-actions {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .qty-control {
+    display: flex;
+    gap: 0;
+    border: 1px solid #333333;
+    background-color: #1d1d1d;
+  }
+
+  .qty-control input {
+    background-color: transparent;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    border: unset;
+    font-size: 24px;
+    max-width: 80px;
+    text-align: center;
+  }
+
+  .qty-control div {
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: 24px;
+    background-color: transparent;
+    cursor: pointer;
+    padding: 8px 10px;
+    transition: 0.3s all ease;
+  }
+
+  .qty-control div:hover {
+    background-color: #333333;
+  }
+
+  .qty-control div:first-child {
+    border-right: 1px solid #333333;
+  }
+
+  .qty-control div:last-child {
+    border-left: 1px solid #333333;
+  }
+
+  .order-button button {
+    background-color: #ffc700;
+    border: none;
+    width: 100%;
+    padding: 25px;
+    color: #000;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-align: center;
+    text-transform: uppercase;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: 0.3s all ease;
+  }
+  .order-button button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 200, 0, 0.3);
+  }
+
+  .purchase-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .btn-atc {
+    background: #111827;
+    color: #fff;
+  }
+
+  .btn-buy {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  .btn-atc:disabled,
+  .btn-buy:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #front-image-status,
+  #back-image-status {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-weight: 500;
+    margin-left: 0.5rem;
+  }
+
+  .has-image {
+    color: #155724;
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+  }
+
+  .no-image {
+    color: #dc3545;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+  }
+
+  .download-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #dee2e6;
+    text-align: center;
+  }
+
+  .download-section h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #495057;
+  }
+
+  .download-buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .btn {
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    font-family: 'MabryPro', sans-serif;
+  }
+
+  .btn-front,
+  .btn-back {
+    border: 1px solid #b1dac0;
+    color: #b1dac0;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background-color: transparent;
+    transition: 0.3s all ease;
+  }
+
+  .btn-front:hover,
+  .btn-back:hover {
+    background-color: #333333;
+  }
+
+  .btn-front.btn-delete,
+  .btn-back.btn-delete {
+    border: 1px solid #ff7474;
+    color: #ff7474;
+  }
+
+  .upload-card__btn-txt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .upload-card__btn-txt span {
+    font-size: 12px;
+    line-height: 100%;
+    color: #7e7e7e;
+  }
+
+  .submit-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .submit-head__final-price,
+  .submit-head__quantity {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 20px;
+    background: #1d1d1d;
+    border: 1px solid #333333;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .final-price-container {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .submit-head__final-price #final-price,
+  .submit-head__final-price #sale-price {
+    font-family: 'MabryPro Medium', sans-serif;
+    font-weight: 500;
+    font-size: 24px;
+    text-decoration: line-through;
+    color: #bdbdbd;
+  }
+
+  .submit-head__final-price #sale-price {
+    color: #ffc700;
+    text-decoration: none;
+    font-size: 42px;
+  }
+
+  #quantity-input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  #quantity-input::-webkit-outer-spin-button,
+  #quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .submit-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-submit {
+    background: #6f42c1;
+    color: white;
+  }
+
+  .btn-submit:hover {
+    background: #59359a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(111, 66, 193, 0.3);
+  }
+
+  .submit-status {
+    font-size: 0.85rem;
+    color: #6c757d;
+  }
+
+  .saved-design {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #dee2e6;
+  }
+
+  .design-display {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .design-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0.5rem 1rem;
+    align-items: center;
+  }
+
+  .design-label {
+    font-weight: 600;
+  }
+
+  .design-thumb {
+    grid-column: 1 / -1;
+    max-width: 220px;
+    height: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+  }
+
+  .upload-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .upload-card {
+    border: 1px solid #333333;
+    height: 120px;
+    padding: 20px;
+    background: #1d1d1d;
+    display: flex;
+    align-items: center;
+    perspective: 1000px;
+  }
+
+  .upload-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .upload-card__title {
+    color: #7e7e7e;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 100%;
+  }
+  .upload-card__title span {
+    color: #ffc700;
+  }
+
+  .upload-card__status {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+    display: none;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0s;
+    transform-style: preserve-3d;
+  }
+
+  .upload-card:has(.has-image) .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-front,
+  .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden; /* Safari */
+    backface-visibility: hidden;
+  }
+
+  .flip-card-back {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-back__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 16px;
+  }
+
+  .flip-card-back__top p {
+    margin: 0;
+    font-family: 'MabryPro Bold', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .flip-card-back__top span {
+    color: #7e7e7e;
+    background: #7e7e7e1a;
+    padding: 4px 10px;
+    font-family: 'MabryPro Medium', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+  }
+
+  .flip-card-back__bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .product-3d-viewer__container {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .product-3d-viewer__controls {
+      order: -1;
+    }
+
+    .download-buttons {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+
+  #front-preview-container,
+  #back-preview-container {
+    display: flex;
+    gap: 10px;
+  }
+
+  #front-preview-container img,
+  #back-preview-container img {
+    max-width: 30px;
+    max-height: 30px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  #front-preview-container > div,
+  #back-preview-container > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #front-preview-container > div > div,
+  #back-preview-container > div > div {
+    display: flex;
+    gap: 10px;
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #7e7e7e;
+  }
+
+  #front-preview-container > div > div:first-child,
+  #back-preview-container > div > div:first-child {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  #front-preview-container span,
+  #back-preview-container span {
+    font-size: 12px;
+    line-height: 100%;
+    color: #7e7e7e;
+    font-family: 'MabryPro Regular', sans-serif;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  @media screen and (max-width: 480px) {
+    .upload-cards {
+      grid-template-columns: 1fr;
+    }
+    .drup-product-information {
+      display: block;
+    }
+    .drup-product-information__right {
+      margin-top: 20px;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    .tshirt-color-swatch,
+    .tshirt-size-swatch {
+      padding: 16px;
+    }
+
+    .submit-head {
+      grid-template-columns: 1fr;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "Product 3D Viewer",
   "tag": "section",
-  "class": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "t:content.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "content-center-aligned",
+          "label": "t:options.page"
+        },
+        {
+          "value": "content-full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "content-center-aligned"
+    },
     {
       "type": "text",
       "id": "title",
       "label": "Section Title",
-      "default": "3D Product Viewer"
+      "default": "Design Your Product"
     },
     {
-      "type": "select",
-      "id": "title_size",
-      "label": "Title Size",
-      "options": [
-        {"value": "h1", "label": "H1"},
-        {"value": "h2", "label": "H2"},
-        {"value": "h3", "label": "H3"}
-      ],
-      "default": "h2"
-    },
-    {
-      "type": "select",
-      "id": "title_alignment",
-      "label": "Title Alignment",
-      "options": [
-        {"value": "left", "label": "Left"},
-        {"value": "center", "label": "Center"},
-        {"value": "right", "label": "Right"}
-      ],
-      "default": "center"
+      "type": "text",
+      "id": "description",
+      "label": "Section Description",
+      "default": "Apply your custom design to the canvas and we will ship it to you as soon as it’s ready! If you need a design service for your merch, reach out to us through our social media channels."
     },
     {
       "type": "range",
@@ -1333,10 +2226,48 @@ document.addEventListener("DOMContentLoaded", () => {
       "id": "require_login",
       "label": "Require login to submit",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Accordion"
+    },
+    {
+      "type": "text",
+      "id": "accordiont_title1",
+      "label": "Accordion title 1",
+      "default": "Details"
+    },
+    {
+      "type": "richtext",
+      "id": "accordiont_text1",
+      "label": "Accordion text 1",
+      "default": "<p>Unleash your style on DRUP’s custom hoodies. Upload your art for front, back, or both—drag, resize, rotate in our real-time 3D preview. See your design pop on premium cotton-blend hoodies, available in any size or color, from Jet Stream mint to Begonia coral. Spin the 3D model to perfect every detail. Opt-in to share, and we’ll remix your hoodie into pro mockups for our site and socials, inspiring #DRUPDrops. Create a hoodie that’s unapologetically you.</p>"
+    },
+    {
+      "type": "text",
+      "id": "accordiont_title2",
+      "label": "Accordion title 2",
+      "default": "How to buy"
+    },
+    {
+      "type": "richtext",
+      "id": "accordiont_text2",
+      "label": "Accordion text 2",
+      "default": "<p>How to buy</p>"
+    },
+    {
+      "type": "text",
+      "id": "accordiont_title3",
+      "label": "Accordion title 3",
+      "default": "Shipping & Returns"
+    },
+    {
+      "type": "richtext",
+      "id": "accordiont_text3",
+      "label": "Accordion text 3",
+      "default": "<p>Your custom DRUP hoodie ships worldwide, fast. Standard delivery: 5-10 business days; expedited available. Track every step. Free shipping on orders over $100. Not feeling the fit? Return unworn, unwashed hoodies within 30 days for a refund or exchange—no stress. Defective? We’ll replace it free. Reach us at support@drup.ge for quick fixes. Your hoodie, your rules—crafted to last, delivered with care in Eerie Black packaging.</p>"
     }
   ],
-  "presets": [
-    {"name": "Product 3D Viewer"}
-  ]
+  "presets": [{ "name": "Product 3D Viewer" }]
 }
 {% endschema %}

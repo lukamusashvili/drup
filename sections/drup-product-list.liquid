@@ -1,0 +1,259 @@
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+  <div
+    class="
+      color-{{ section.settings.color_scheme }}
+      section-resource-list
+      spacing-style
+      gap-style
+      drup-product-container
+    "
+
+    
+  style="
+  --column-count-mobile: {{ section.settings.mobile_columns }};
+  {% render 'spacing-style', settings: section.settings %}
+  {% render 'gap-style', value: section.settings.gap %}
+  {{ styles }}"
+  >
+  
+    {% capture list_items %}
+      {% if section.settings.collection != blank and shop.products_count != 0 %}
+        {% paginate section.settings.collection.products by max_items %}
+          {% for product in section.settings.collection.products limit: max_items %}
+            <div
+              class="resource-list__item"
+            >
+              {% # theme-check-disable UniqueStaticBlockId %}
+                {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+              {% # theme-check-enable UniqueStaticBlockId %}
+            </div>
+  
+            {% unless forloop.last %}
+              <!--@list/split-->
+            {% endunless %}
+          {% endfor %}
+        {% endpaginate %}
+      {% else %}
+        {% for i in (1..max_items) %}
+          <div
+            class="resource-list__item"
+          >
+            {% # theme-check-disable UniqueStaticBlockId %}
+              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
+            {% # theme-check-enable UniqueStaticBlockId %}
+          </div>
+  
+          {% unless forloop.last %}
+            <!--@list/split-->
+          {% endunless %}
+        {% endfor %}
+      {% endif %}
+    {% endcapture %}
+  
+    {% liquid
+      # Create an array from the list items to be used for different layout types
+      assign list_items_array = list_items | strip | split: '<!--@list/split-->'
+    %}
+  
+    <div
+      class="
+        drup-resource-list
+        resource-list
+        {{ classes }}
+      "
+      style="{{ styles }}"
+      {% if section.settings.layout_type == 'grid' %}
+        data-testid="resource-list-grid"
+      {% endif %}
+    >
+          {{ list_items }}
+    </div>
+  
+    <div
+      class="section-resource-list__content"
+      style="--horizontal-alignment: {{ section.settings.horizontal_alignment }};"
+    >
+      {%- content_for 'blocks' -%}
+    </div>
+  </div>
+  
+  {%  stylesheet %}
+    .drup-resource-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .drup-product-container {
+        max-width: 1272px;
+        margin: 0 auto;
+        padding-left: 40px;
+        padding-right: 40px;
+    }
+
+    @media screen and (max-width:760px) {
+      .drup-resource-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  {% endstylesheet %}
+  {% schema %}
+  {
+    "name": "Drup Product list",
+    "class": "ui-test-product-list",
+    "blocks": [
+      {
+        "type": "@theme"
+      },
+      {
+        "type": "@app"
+      },
+      {
+        "type": "_divider"
+      }
+    ],
+    "disabled_on": {
+      "groups": ["header", "footer"]
+    },
+    "settings": [
+      {
+        "type": "collection",
+        "id": "collection",
+        "label": "t:settings.collection"
+      },
+      {
+        "type": "header",
+        "content": "t:content.section_layout"
+      },
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "t:settings.color_scheme",
+        "default": "scheme-5"
+      },
+      {
+        "type": "header",
+        "content": "t:content.padding"
+      },
+      {
+        "type": "range",
+        "id": "padding-block-start",
+        "label": "t:settings.top",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "padding-block-end",
+        "label": "t:settings.bottom",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      }
+    ],
+    "presets": [
+      {
+        "name": "Drup Product List",
+        "category": "t:categories.products",
+        "settings": {
+          "collection": "",
+          "color_scheme": "scheme-8",
+          "padding-block-start": 48,
+          "padding-block-end": 48
+        },
+        "blocks": {
+          "static-product-card": {
+            "type": "_product-card",
+            "name": "t:names.product_card",
+            "static": true,
+            "settings": {
+              "product_card_gap": 4,
+              "inherit_color_scheme": true,
+              "color_scheme": "",
+              "border": "none",
+              "border_width": 1,
+              "border_opacity": 100,
+              "border_radius": 0,
+              "padding-block-start": 0,
+              "padding-block-end": 0,
+              "padding-inline-start": 0,
+              "padding-inline-end": 0
+            },
+            "blocks": {
+              "product-card-gallery": {
+                "type": "_product-card-gallery",
+                "name": "t:names.product_card_media",
+                "settings": {
+                  "image_ratio": "adapt",
+                  "border": "none",
+                  "border_width": 1,
+                  "border_opacity": 100,
+                  "border_radius": 0,
+                  "padding-block-start": 0,
+                  "padding-block-end": 0,
+                  "padding-inline-start": 0,
+                  "padding-inline-end": 0
+                }
+              },
+              "product_title": {
+                "type": "product-title",
+                "name": "t:names.product_title",
+                "settings": {
+                  "width": "fit-content",
+                  "max_width": "normal",
+                  "alignment": "left",
+                  "type_preset": "rte",
+                  "font": "var(--font-body--family)",
+                  "font_size": "1rem",
+                  "line_height": "normal",
+                  "letter_spacing": "normal",
+                  "case": "none",
+                  "wrap": "pretty",
+                  "color": "var(--color-foreground)",
+                  "background": false,
+                  "background_color": "#00000026",
+                  "corner_radius": 0,
+                  "padding-block-start": 4,
+                  "padding-block-end": 0,
+                  "padding-inline-start": 0,
+                  "padding-inline-end": 0
+                }
+              },
+              "price": {
+                "type": "price",
+                "name": "t:names.product_price",
+                "settings": {
+                  "show_sale_price_first": true,
+                  "show_installments": false,
+                  "show_tax_info": false,
+                  "type_preset": "h6",
+                  "width": "100%",
+                  "alignment": "left",
+                  "font": "var(--font-body--family)",
+                  "font_size": "1rem",
+                  "line_height": "normal",
+                  "letter_spacing": "normal",
+                  "case": "none",
+                  "color": "var(--color-foreground)",
+                  "padding-block-start": 0,
+                  "padding-block-end": 0,
+                  "padding-inline-start": 0,
+                  "padding-inline-end": 0
+                }
+              }
+            },
+            "block_order": ["product-card-gallery", "product_title", "price"]
+          }
+        },
+        "block_order": []
+      },
+    ]
+  }
+  {% endschema %}
+  

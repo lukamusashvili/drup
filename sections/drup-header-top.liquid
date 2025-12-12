@@ -1,0 +1,175 @@
+<div
+  class="drup-header-top spacing-style color-{{ section.settings.color_scheme }}"
+  style="{% render 'spacing-padding', settings: section.settings %};"
+>
+  <div class="section section--{{ section.settings.section_width }}">
+    <div class="drup-header-top__container">
+      <div class="drup-header-top__mobile">
+        <a href="tel:{{ section.settings.phone | replace: ' ', '' | replace: '(', '' | replace: ')', '' | replace: '-', '' }}">
+          {{ section.settings.phone }}
+        </a>
+      </div>
+      <div class="drup-header-top__info">
+        <a href="mailto:{{ section.settings.email }}">
+          {{ section.settings.email }}
+        </a>
+        <div class="drup-header-top__info-text">
+          <span>{{ section.settings.promo }}</span>
+          {{ section.settings.promo_text }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .drup-header-top__container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+  .drup-header-top__mobile a,
+  .drup-header-top__info a {
+    font-family: 'MabryPro Bold', sans-serif;
+    font-size: 18px;
+    line-height: 100%;
+  }
+
+  .drup-header-top__mobile,
+  .drup-header-top__info a {
+    flex-shrink: 0;
+  }
+
+  .drup-header-top__mobile a:hover,
+  .drup-header-top__info a:hover {
+    color: #ffffff;
+  }
+
+  .drup-header-top__info {
+    display: flex;
+    justify-content: space-between;
+    flex-grow: 1;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .drup-header-top__info-text {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    letter-spacing: 0;
+    color: #7E7E7E;
+  }
+
+  .drup-header-top__info-text span { 
+    color: #ffffff;
+  }
+
+  @media screen and (max-width:749px) {
+    .drup-header-top__container {
+      justify-content: space-between;
+    }
+
+    .drup-header-top__info-text {
+      display: none;
+    }
+
+    .drup-header-top__info {
+      flex-grow: unset;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Drup Header Top",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "presets": [{ "name": "Drup Header Top" }],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-8",
+      "label": "t:settings.color_scheme"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone",
+      "default": "+(995) 555 135 315"
+    },
+
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email",
+      "default": "info@merch.ge"
+    },
+
+    {
+      "type": "text",
+      "id": "promo",
+      "label": "Promo",
+      "default": "Promo:"
+    },
+
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Promo text",
+      "default": "Apply your custom design to the canvas and we will ship it to you as soon as it’s ready! If you need a design service for your merch, reach out to us"
+    }
+  ]
+}
+{% endschema %}

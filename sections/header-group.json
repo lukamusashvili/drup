@@ -8,114 +8,105 @@
  * ------------------------------------------------------------
  */
 {
-    "type": "header",
-    "name": "Header",
-    "sections": {
-        "header_announcements_9jGBFp": {
-            "type": "header-announcements",
-            "blocks": {
-                "announcement_BxgCk9": {
-                    "type": "_announcement",
-                    "settings": {
-                        "text": "Welcome to our store",
-                        "link": "",
-                        "font": "var(--font-subheading--family)",
-                        "font_size": "0.75rem",
-                        "weight": "",
-                        "letter_spacing": "normal",
-                        "case": "none"
-                    },
-                    "blocks": {}
-                }
-            },
-            "block_order": ["announcement_BxgCk9"],
-            "name": "t:names.announcement_bar",
-            "settings": {
-                "speed": 5,
-                "section_width": "page-width",
-                "color_scheme": "scheme-5",
-                "divider_width": 1,
-                "padding-block-start": 15,
-                "padding-block-end": 15
-            }
-        },
-        "header_section": {
-            "type": "header",
-            "blocks": {
-                "header-logo": {
-                    "type": "_header-logo",
-                    "static": true,
-                    "settings": {
-                        "hide_logo_on_home_page": false,
-                        "custom_height": 36,
-                        "custom_height_mobile": 28,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                    },
-                    "blocks": {}
-                },
-                "header-menu": {
-                    "type": "_header-menu",
-                    "static": true,
-                    "settings": {
-                        "menu": "main-menu",
-                        "menu_style": "featured_products",
-                        "featured_products_aspect_ratio": "4 / 5",
-                        "featured_collections_aspect_ratio": "16 / 9",
-                        "image_border_radius": 0,
-                        "product_title_case": "default",
-                        "collection_title_case": "default",
-                        "color_scheme": "",
-                        "menu_font_style": "inverse",
-                        "type_font_primary_link": "body",
-                        "type_font_primary_size": "0.875rem",
-                        "type_case_primary_link": "none",
-                        "type_font_secondary_link": "body",
-                        "type_case_secondary_link": "none",
-                        "type_font_tertiary_link": "body",
-                        "type_case_tertiary_link": "none",
-                        "navigation_bar": false,
-                        "color_scheme_navigation_bar": "",
-                        "drawer_accordion": false,
-                        "drawer_accordion_expand_first": false,
-                        "drawer_dividers": false
-                    },
-                    "blocks": {}
-                }
-            },
-            "settings": {
-                "logo_position": "left",
-                "menu_position": "left",
-                "menu_row": "top",
-                "show_search": true,
-                "search_position": "right",
-                "search_row": "top",
-                "show_country": true,
-                "country_selector_style": false,
-                "show_language": true,
-                "localization_font": "heading",
-                "localization_font_size": "0.875rem",
-                "localization_position": "right",
-                "localization_row": "top",
-                "section_width": "page-width",
-                "section_height": "standard",
-                "enable_sticky_header": "always",
-                "divider_width": 0,
-                "divider_size": "page-width",
-                "border_width": 0,
-                "color_scheme_top": "scheme-5",
-                "color_scheme_bottom": "",
-                "color_scheme_transparent": "scheme-6",
-                "enable_transparent_header_home": false,
-                "home_color_scheme": "inverse",
-                "enable_transparent_header_product": false,
-                "product_color_scheme": "default",
-                "enable_transparent_header_collection": false,
-                "collection_color_scheme": "default"
-            }
-        }
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "drup_header_top_Nz7RHE": {
+      "type": "drup-header-top",
+      "disabled": true,
+      "name": "Drup Header Top",
+      "settings": {
+        "section_width": "page-width",
+        "color_scheme": "scheme-6e8df72f-4882-40c4-ae35-58c60a08f985",
+        "padding-block-start": 4,
+        "padding-block-end": 4,
+        "phone": "+(995) 555 135 315",
+        "email": "info@merch.ge",
+        "promo": "Promo:",
+        "promo_text": "Apply your custom design to the canvas and we will ship it to you as soon as it’s ready! If you need a design service for your merch, reach out to us"
+      }
     },
-    "order": ["header_announcements_9jGBFp", "header_section"]
+    "header_section": {
+      "type": "header",
+      "blocks": {
+        "header-logo": {
+          "type": "_header-logo",
+          "static": true,
+          "settings": {
+            "hide_logo_on_home_page": false,
+            "custom_height": 100,
+            "custom_height_mobile": 28,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "header-menu": {
+          "type": "_header-menu",
+          "static": true,
+          "settings": {
+            "menu": "main-menu",
+            "menu_style": "featured_products",
+            "featured_products_aspect_ratio": "4 / 5",
+            "featured_collections_aspect_ratio": "16 / 9",
+            "image_border_radius": 0,
+            "product_title_case": "default",
+            "collection_title_case": "default",
+            "color_scheme": "",
+            "menu_font_style": "inverse",
+            "type_font_primary_link": "body",
+            "type_font_primary_size": "0.875rem",
+            "type_case_primary_link": "none",
+            "type_font_secondary_link": "body",
+            "type_case_secondary_link": "none",
+            "type_font_tertiary_link": "body",
+            "type_case_tertiary_link": "none",
+            "navigation_bar": false,
+            "color_scheme_navigation_bar": "",
+            "drawer_accordion": false,
+            "drawer_accordion_expand_first": false,
+            "drawer_dividers": false
+          },
+          "blocks": {}
+        }
+      },
+      "disabled": true,
+      "settings": {
+        "logo_position": "left",
+        "menu_position": "right",
+        "menu_row": "top",
+        "show_search": true,
+        "search_position": "right",
+        "search_row": "top",
+        "show_country": true,
+        "country_selector_style": false,
+        "show_language": true,
+        "localization_font": "heading",
+        "localization_font_size": "0.875rem",
+        "localization_position": "right",
+        "localization_row": "top",
+        "section_width": "page-width",
+        "section_height": "standard",
+        "enable_sticky_header": "always",
+        "divider_width": 0,
+        "divider_size": "page-width",
+        "border_width": 1,
+        "color_scheme_top": "scheme-6e8df72f-4882-40c4-ae35-58c60a08f985",
+        "color_scheme_bottom": "",
+        "color_scheme_transparent": "scheme-6",
+        "enable_transparent_header_home": false,
+        "home_color_scheme": "inverse",
+        "enable_transparent_header_product": false,
+        "product_color_scheme": "default",
+        "enable_transparent_header_collection": false,
+        "collection_color_scheme": "default"
+      }
+    }
+  },
+  "order": [
+    "drup_header_top_Nz7RHE",
+    "header_section"
+  ]
 }

@@ -1,0 +1,2172 @@
+{% comment %}
+  DRUP Kiosk Section
+{% endcomment %}
+
+<div class="kiosk-page">
+  <div
+    class="kiosk-page-content"
+  >
+    <form id="regForm" action="">
+      <!-- One "tab" for each step in the form: -->
+      <div
+        class="tab first-tab"
+        style="background-image: url('{{ 'first-tab-bg.png' | asset_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"
+      >
+        <div class="first-tab-overlay"></div>
+        <div class="first-tab-content flex flex-col items-center justify-between">
+          <div>
+            <div class="tab-header flex justify-center items-center">
+              <img src="{{ 'merch.svg' | asset_url }}" alt="Merch" width="320" height="76" class="kiosk-page-logo">
+            </div>
+            <div class="flex justify-center items-center">
+              <div class="language-switcher">
+                <div>
+                  <span> ქართული </span>
+                  <img src="{{ 'arrow-down-language.svg' | asset_url }}" alt="Georgian" width="28" height="16">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div>
+              <div>
+                <h1>შექმენი სტილი</h1>
+                <p>შექმენი შენი სასურველი ტამსაცმელი და ნახე ონლაინ</p>
+              </div>
+              <button type="button" class="nextBtn">
+                <span>დაწყება</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="tab {% if section.settings.product_1 != blank or section.settings.product_2 != blank %}remove-product-selection-tab{% endif %}"
+        id="product-selection-tab"
+      >
+        <div class="tab-header flex justify-between items-center">
+          <div class="stage-info">
+            <span>Stage</span>
+            <div class="stage-title">
+              პროდუქტის <br>
+              ამორჩევა
+            </div>
+          </div>
+          <img src="{{ 'merch.svg' | asset_url }}" alt="Merch" width="320" height="76" class="kiosk-page-logo">
+          <div class="session-info stage-info">
+            <span>Session:<span>44z-1456</span></span>
+            <div class="session-timer stage-title">05:11</div>
+          </div>
+        </div>
+        <div class="select-product">
+          <div class="flex flex-col products-list">
+            {% if section.settings.product_1 != blank %}
+              {% assign product1 = all_products[section.settings.product_1] %}
+              {% if product1 %}
+                <div class="product-kiosk-card" data-product-id="{{ product1.id }}">
+                  {% if product1.featured_image %}
+                    <div class="product-kiosk-image">
+                      {{
+                        product1.featured_image
+                        | image_url: width: 400
+                        | image_tag: loading: 'lazy', alt: product1.title, class: 'product-img'
+                      }}
+                    </div>
+                  {% endif %}
+                  <div class="product-kiosk-title">{{ product1.title }}</div>
+                </div>
+              {% endif %}
+            {% endif %}
+            {% if section.settings.product_2 != blank %}
+              {% assign product2 = all_products[section.settings.product_2] %}
+              {% if product2 %}
+                <div class="product-kiosk-card" data-product-id="{{ product2.id }}">
+                  {% if product2.featured_image %}
+                    <div class="product-kiosk-image">
+                      {{
+                        product2.featured_image
+                        | image_url: width: 400
+                        | image_tag: loading: 'lazy', alt: product2.title, class: 'product-img'
+                      }}
+                    </div>
+                  {% endif %}
+                  <div class="product-kiosk-title">{{ product2.title }}</div>
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          <button type="button" class="prevBtn first-prev-button">უკან დაბრუნება</button>
+        </div>
+      </div>
+
+      <div class="tab product-details-tab">
+        <div class="tab-header flex justify-between items-center">
+          <div class="stage-info">
+            <span>Stage</span>
+            <div class="stage-title">
+              ზომის & ფერის<br>
+              ამორჩევა
+            </div>
+          </div>
+          <img src="{{ 'merch.svg' | asset_url }}" alt="Merch" width="320" height="76" class="kiosk-page-logo">
+          <div class="session-info stage-info">
+            <span>Session:<span>44z-1456</span></span>
+            <div class="session-timer stage-title">05:11</div>
+          </div>
+        </div>
+        {% if section.settings.product_1 != blank %}
+          {% assign product1 = all_products[section.settings.product_1] %}
+          {% if product1 %}
+            {% if section.settings.product_1 != blank %}
+              {% assign product1 = all_products[section.settings.product_1] %}
+              {% if product1 %}
+                <div class="product-content" data-product-info="{{ product1.id }}" style="display: none;">
+                  {% if product1.featured_image %}
+                    <div class="product-kiosk-card">
+                      <div class="product-kiosk-image-info">
+                        {{
+                          product1.featured_image
+                          | image_url: width: 400
+                          | image_tag: loading: 'lazy', alt: product1.title, class: 'product-img'
+                        }}
+                      </div>
+                    </div>
+                  {% endif %}
+
+                  {% unless product1.has_only_default_variant %}
+                    <variant-picker
+                      class="variant-picker spacing-style"
+                      data-section-id="{{ section.id }}"
+                      data-product-id="{{ product1.id }}"
+                      data-product-url="{{ product1.url }}"
+                      ref="mainVariantPicker"
+                      {% if product1.id == product1.id %}
+                        data-template-product-match="true"
+                      {% endif %}
+                      {% if request.visual_preview_mode %}
+                        data-shopify-visual-preview
+                      {% endif %}
+                    >
+                      <form class="variant-picker__form">
+                        {%- for product_option in product1.options_with_values -%}
+                          {%- liquid
+                            assign fieldset_id = section.id | append: '-' | append: product.id | append: '-' | append: product_option.name | handleize
+                            assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
+                            assign longest_value = 0
+                          -%}
+
+                          <fieldset
+                            class="control-group image-controls"
+                            {{ option_id_attribute }}
+                          >
+                            <div class="product-details-tab-header">
+                              {% if product_option.name == 'Color' %}
+                                <h4>დააწექი ეკრანს ჰუდის ფერის ამოსარჩევად</h4>
+                                <p>აირჩიე ფერი</p>
+                              {% else %}
+                                <h4>დააწექი ეკრანს ზომის ამოსარჩევად</h4>
+                                <p>ამოირჩიე შენი ზომა</p>
+                              {% endif %}
+                            </div>
+                            <div class="color-change-buttons">
+                              {% if product_option.name == 'Color' %}
+                                {%- for product_option_value in product_option.values -%}
+                                  {% if product_option_value.size > longest_value and option_id_attribute %}
+                                    {% assign longest_value = product_option_value.size %}
+                                  {% endif %}
+                                  {% assign full_string = product_option_value %}
+                                  {% assign parts = full_string | split: ' ' %}
+                                  {% assign color_name = parts[0] %}
+                                  {% assign color_hex = parts[1] %}
+                                  <button
+                                    type="button"
+                                    class="tshirt-color-swatch {% if forloop.first %}selected{%  endif %}"
+                                    data-color-name="{{ color_name }}"
+                                    data-hex="{{ color_hex }}"
+                                    style="--swatch:{{ color_hex }}"
+                                    aria-label="{{ color_name }}"
+
+                                    data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                                    data-option-value-id="{{ product_option_value.id }}"
+                                    data-option-available="{{ product_option_value.available }}"
+                                    data-connected-product-url="{{ product_option_value.product_url }}"
+                                    {% if product_option_value.variant.id %}
+                                      data-variant-id="{{ product_option_value.variant.id }}"
+                                    {% endif %}
+                                    {% if product_option_value.selected %}
+                                      checked
+                                    {% endif %}
+                                  >
+                                    {%- assign matching_variant = null -%}
+                                    {%- for variant in product1.variants -%}
+                                      {%- if variant.option1 == product_option_value -%}
+                                        {%- assign matching_variant = variant -%}
+                                        {%- break -%}
+                                      {%- endif -%}
+                                    {%- endfor -%}
+
+                                    {% if matching_variant and matching_variant.featured_image %}
+                                      <img
+                                        height="46"
+                                        width="42"
+                                        src="{{ matching_variant.featured_image | image_url: width: 863 }}"
+                                        alt="{{ matching_variant.title | escape }}"
+                                      >
+                                      {{ color_name | escape }}
+                                    {% elsif product1.featured_image %}
+                                      <img
+                                        height="46"
+                                        width="42"
+                                        src="{{ product1.featured_image | image_url: width: 863 }}"
+                                        alt="{{ product1.title | escape }}"
+                                      >
+                                      {{ color_name | escape }}
+                                    {% endif %}
+                                  </button>
+                                {%- endfor -%}
+                              {% elsif product_option.name == 'Size' %}
+                                {%- for product_option_value in product_option.values -%}
+                                  {% if product_option_value.size > longest_value and option_id_attribute %}
+                                    {% assign longest_value = product_option_value.size %}
+                                  {% endif %}
+                                  {% assign full_string = product_option_value %}
+
+                                  {%- comment -%} Find the matching variant based on currently selected color and this size {%- endcomment -%}
+                                  {%- assign matching_variant = null -%}
+                                  {%- for variant in product1.variants -%}
+                                    {%- assign variant_option2 = variant.option2 | strip -%}
+                                    {%- assign current_option = product_option_value | strip -%}
+                                    {%- if variant_option2 == current_option -%}
+                                      {%- assign matching_variant = variant -%}
+                                      {%- break -%}
+                                    {%- endif -%}
+                                  {%- endfor -%}
+
+                                  <label class="tshirt-size-swatch">
+                                    <input
+                                      type="radio"
+                                      name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
+                                      value="{{ product_option_value | escape }}"
+                                      aria-label="{{ product_option_value.name }}"
+                                      {% if product_option_value.available == false %}
+                                        aria-disabled="true"
+                                      {% endif %}
+                                      data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                                      data-option-value-id="{{ product_option_value.id }}"
+                                      data-option-available="{{ product_option_value.available }}"
+                                      data-connected-product-url="{{ product_option_value.product_url }}"
+                                      {% if product_option_value.variant.id %}
+                                        data-variant-id="{{ product_option_value.variant.id }}"
+                                      {% endif %}
+                                      {% if product_option_value.selected %}
+                                        checked
+                                      {% endif %}
+                                    >
+                                    <span class="variant-option__button-label__text">
+                                      {{- product_option_value | escape -}}
+                                    </span>
+                                    <span class="variant-stock-level">
+                                      {% if matching_variant %}
+                                        {% if matching_variant.inventory_quantity > 0 %}
+                                          დარჩენილია: {{ matching_variant.inventory_quantity }}
+                                        {% elsif matching_variant.inventory_quantity == 0 %}
+                                          მარაგი ამოწურულია
+                                        {% endif %}
+                                      {% endif %}
+                                    </span>
+                                    {% render 'strikethrough-variant', product_option: product_option_value %}
+                                  </label>
+                                {%- endfor -%}
+                              {% endif %}
+                            </div>
+                            {% if option_id_attribute %}
+                              {% style %}
+                                [data-option-id="{{ fieldset_id }}"] {
+                                  --variant-ch: {{ longest_value }}ch;
+                                }
+                              {% endstyle %}
+                            {% endif %}
+                          </fieldset>
+                        {%- endfor -%}
+                      </form>
+                    </variant-picker>
+                  {% endunless %}
+                </div>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        {% if section.settings.product_2 != blank %}
+          {% assign product2 = all_products[section.settings.product_2] %}
+          {% if product2 %}
+            <div class="product-content" data-product-info="{{ product2.id }}" style="display: none;">
+              {% if product2.featured_image %}
+                <div class="product-kiosk-card">
+                  <div class="product-kiosk-image-info">
+                    {{
+                      product2.featured_image
+                      | image_url: width: 400
+                      | image_tag: loading: 'lazy', alt: product2.title, class: 'product-img'
+                    }}
+                  </div>
+                </div>
+              {% endif %}
+
+              {% unless product2.has_only_default_variant %}
+                <variant-picker
+                  class="variant-picker spacing-style"
+                  data-section-id="{{ section.id }}"
+                  data-product-id="{{ product2.id }}"
+                  data-product-url="{{ product2.url }}"
+                  ref="mainVariantPicker"
+                  {% if product2.id == product2.id %}
+                    data-template-product-match="true"
+                  {% endif %}
+                  {% if request.visual_preview_mode %}
+                    data-shopify-visual-preview
+                  {% endif %}
+                >
+                  <form class="variant-picker__form">
+                    {%- for product_option in product2.options_with_values -%}
+                      {%- liquid
+                        assign fieldset_id = section.id | append: '-' | append: product.id | append: '-' | append: product_option.name | handleize
+                        assign option_id_attribute = 'data-option-id="' | append: fieldset_id | append: '"'
+                        assign longest_value = 0
+                      -%}
+
+                      <fieldset
+                        class="control-group image-controls"
+                        {{ option_id_attribute }}
+                      >
+                        <h4>
+                          {% if product_option.name == 'Color' %}
+                            აირჩიე ფერი
+                          {% else %}
+                            აირჩიე ზომა
+                          {% endif %}
+                        </h4>
+                        <div class="color-change-buttons">
+                          {% if product_option.name == 'Color' %}
+                            {%- for product_option_value in product_option.values -%}
+                              {% if product_option_value.size > longest_value and option_id_attribute %}
+                                {% assign longest_value = product_option_value.size %}
+                              {% endif %}
+                              {% assign full_string = product_option_value %}
+                              {% assign parts = full_string | split: ' ' %}
+                              {% assign color_name = parts[0] %}
+                              {% assign color_hex = parts[1] %}
+                              <button
+                                type="button"
+                                class="tshirt-color-swatch {% if forloop.first %}selected{%  endif %}"
+                                data-color-name="{{ color_name }}"
+                                data-hex="{{ color_hex }}"
+                                style="--swatch:{{ color_hex }}"
+                                aria-label="{{ color_name }}"
+
+                                data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                                data-option-value-id="{{ product_option_value.id }}"
+                                data-option-available="{{ product_option_value.available }}"
+                                data-connected-product-url="{{ product_option_value.product_url }}"
+                                {% if product_option_value.variant.id %}
+                                  data-variant-id="{{ product_option_value.variant.id }}"
+                                {% endif %}
+                                {% if product_option_value.selected %}
+                                  checked
+                                {% endif %}
+                              >
+                                {%- assign matching_variant = null -%}
+                                {%- for variant in product2.variants -%}
+                                  {%- if variant.option1 == product_option_value -%}
+                                    {%- assign matching_variant = variant -%}
+                                    {%- break -%}
+                                  {%- endif -%}
+                                {%- endfor -%}
+
+                                {% if matching_variant and matching_variant.featured_image %}
+                                  <img
+                                    height="46"
+                                    width="42"
+                                    src="{{ matching_variant.featured_image | image_url: width: 84 }}"
+                                    alt="{{ matching_variant.title | escape }}"
+                                  >
+                                {% elsif product2.featured_image %}
+                                  <img
+                                    height="46"
+                                    width="42"
+                                    src="{{ product2.featured_image | image_url: width: 84 }}"
+                                    alt="{{ product2.title | escape }}"
+                                  >
+                                {% endif %}
+                              </button>
+                            {%- endfor -%}
+                          {% elsif product_option.name == 'Size' %}
+                            {%- for product_option_value in product_option.values -%}
+                              {% if product_option_value.size > longest_value and option_id_attribute %}
+                                {% assign longest_value = product_option_value.size %}
+                              {% endif %}
+                              {% assign full_string = product_option_value %}
+                              <label class="tshirt-size-swatch">
+                                <input
+                                  type="radio"
+                                  name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
+                                  value="{{ product_option_value | escape }}"
+                                  aria-label="{{ product_option_value.name }}"
+                                  {% if product_option_value.available == false %}
+                                    aria-disabled="true"
+                                  {% endif %}
+                                  data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
+                                  data-option-value-id="{{ product_option_value.id }}"
+                                  data-option-available="{{ product_option_value.available }}"
+                                  data-connected-product-url="{{ product_option_value.product_url }}"
+                                  {% if product_option_value.variant.id %}
+                                    data-variant-id="{{ product_option_value.variant.id }}"
+                                  {% endif %}
+                                  {% if product_option_value.selected %}
+                                    checked
+                                  {% endif %}
+                                >
+                                {% if variant_style == 'swatch' %}
+                                  {% liquid
+                                    assign featured_media = product_option_value.variant.featured_media
+
+                                    # If the variant has no featured media, and we have a combined listing product, then fall back to
+                                    # using the featured media of the child product that is linked to this option value.
+                                    if featured_media == blank and product_option_value.product_url
+                                      assign featured_media = product_option_value.variant.product.featured_media
+                                    endif
+                                  %}
+
+                                  {% render 'swatch',
+                                    swatch: product_option_value.swatch,
+                                    variant_image: featured_media,
+                                    mode: 'unscaled'
+                                  %}
+                                {% else %}
+                                  <span class="variant-option__button-label__text">
+                                    {{- product_option_value | escape -}}
+                                  </span>
+                                {% endif %}
+                                {% render 'strikethrough-variant', product_option: product_option_value %}
+                              </label>
+                            {%- endfor -%}
+                          {% endif %}
+                        </div>
+                        {% if option_id_attribute %}
+                          {% style %}
+                            [data-option-id="{{ fieldset_id }}"] {
+                              --variant-ch: {{ longest_value }}ch;
+                            }
+                          {% endstyle %}
+                        {% endif %}
+                      </fieldset>
+                    {%- endfor -%}
+                  </form>
+                </variant-picker>
+              {% endunless %}
+            </div>
+          {% endif %}
+        {% endif %}
+        <div class="navigation-buttons">
+          <button type="button" class="prevBtn">უკან</button>
+          <button type="button" class="nextBtn">გაგრძელება</button>
+        </div>
+      </div>
+
+      <div class="tab">
+        <div class="tab-header flex justify-between items-center">
+          <div class="stage-info">
+            <span>Stage</span>
+            <div class="stage-title">
+              ზომის & ფერის<br>
+              ამორჩევა
+            </div>
+          </div>
+          <img src="{{ 'merch.svg' | asset_url }}" alt="Merch" width="320" height="76" class="kiosk-page-logo">
+          <div class="session-info stage-info">
+            <span>Session:<span>44z-1456</span></span>
+            <div class="session-timer stage-title">05:11</div>
+          </div>
+        </div>
+        <div class="side-selector">
+          <div class="front-side-selector">
+            <div>
+              <h4>წინა</h4>
+              <span>ამოირჩიე ფოტო</span>
+            </div>
+            <button class="upload-front-btn">ატვირთვა</button>
+          </div>
+          <div class="back-side-selector">
+            <div>
+              <h4>უკანა</h4>
+              <span>ამოირჩიე ფოტო</span>
+            </div>
+            <button class="upload-back-btn">ატვირთვა</button>
+          </div>
+        </div>
+
+        {% comment %} Canvas {% endcomment %}
+        <div
+          class="product-3d-viewer-kiosk relative"
+          style="{% render 'spacing-style', settings: section.settings %}"
+        >
+          <div class="page-width">
+            <div class="product-3d-viewer__container-kiosk">
+              <!-- 3D Viewer Container -->
+              <div
+                id="product-3d-viewer"
+                class="product-3d-viewer__canvas"
+                style="width: 100%; height: 917px; border: 1px solid #333333;"
+              >
+                <div class="viewer-top-overlay">
+                  <div class="bg-picker">
+                    <div class="bg-picker__title">Select canvas background color</div>
+                    <div class="bg-picker__swatches" id="bg-swatch-group">
+                      <button
+                        class="color-swatch selected"
+                        data-color="#333333"
+                        style="--swatch:#333333"
+                        aria-label="Dark Gray"
+                      ></button>
+                      <button
+                        class="color-swatch"
+                        data-color="#D9D9D9"
+                        style="--swatch:#D9D9D9"
+                        aria-label="Light Gray"
+                      ></button>
+                      <button
+                        class="color-swatch"
+                        data-color="#FF0000"
+                        style="--swatch:#FF0000"
+                        aria-label="Red"
+                      ></button>
+                      <button
+                        class="color-swatch"
+                        data-color="#C3FF00"
+                        style="--swatch:#C3FF00"
+                        aria-label="Lime"
+                      ></button>
+                      <button
+                        class="color-swatch"
+                        data-color="#006FFF"
+                        style="--swatch:#006FFF"
+                        aria-label="Blue"
+                      ></button>
+                      <button
+                        class="color-swatch"
+                        data-color="#9900FF"
+                        style="--swatch:#9900FF"
+                        aria-label="Purple"
+                      ></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="viewer-overlay">
+                  <label class="show-mask-toggle">
+                    <input type="checkbox" id="show-mask">
+                    <svg
+                      class="corner-frame"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                    >
+                      <path d="M15 5.19617V3.96893C15 2.29718 13.6446 0.941772 11.972 0.941772H10.9946"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M1 5.19617V3.96893C1 2.29718 2.35541 0.941772 4.02796 0.941772H5.03053"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M15 8.61072V11.9153C15 13.5878 13.6446 14.9432 11.972 14.9432H10.9946"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M1 8.61072V11.9153C1 13.5878 2.35541 14.9432 4.02796 14.9432H5.03053"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- hidden checkmark -->
+                      <path class="checkmark" d="M4 8 L7 11 L12 5"
+                        stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span id="maskToggleText">Show Mask</span>
+                  </label>
+                  <p>You can apply your design to the templates and see how they look</p>
+                </div>
+              </div>
+
+              <!-- Controls Panel -->
+              <div
+                class="product-3d-viewer__controls product-3d-viewer__controls-kiosk"
+                style="height: {{ section.settings.viewer_height }}px;"
+              >
+                <div class="product-3d-viewer__texts">
+                  <h2 class="product-3d-viewer__title-kiosk">ატვურთლი სურათის გადამოძრავება</h2>
+                  {% if section.settings.description != blank %}
+                    <p class="product-3d-viewer__description">
+                      {{ section.settings.description }}
+                    </p>
+                  {% endif %}
+                </div>
+
+                <!-- Image Controls -->
+                <div class="control-group">
+                  <div class="flex justify-between slider-boxes">
+                    <label for="scale-slider">სურათის სიდიდე</label>
+                    <div class="flex items-center">
+                      <input type="range" id="scale-slider" min="25" max="175" value="100">
+                      <span id="scale-value">100%</span>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between slider-boxes">
+                    <label for="x-slider">ჰორიზონტალური გამოძრავება</label>
+                    <div class="flex items-center">
+                      <input type="range" id="x-slider" min="-500" max="500" value="0">
+                      <span id="x-value">0</span>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between slider-boxes">
+                    <label for="y-slider">ვერტიკალური გამოძრავება</label>
+                    <div class="flex items-center">
+                      <input type="range" id="y-slider" min="-500" max="500" value="0">
+                      <span id="y-value">0</span>
+                    </div>
+                  </div>
+
+                  
+                  
+                </div>
+
+                {% comment %}
+                  <div class="submit-controls">
+                    <button id="submit-design" class="btn btn-submit" disabled>Submit</button>
+                    <span id="submit-status" class="submit-status"></span>
+                  </div>
+                  <div class="purchase-actions">
+                    <div class="purchase-buttons">
+                      <button id="add-to-cart" class="btn btn-atc">Add to cart</button>
+                      <button id="buy-now" class="btn btn-buy">Buy it now</button>
+                    </div>
+                  </div>
+                {% endcomment %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script type="application/json" id="product-json">
+          {{ product | json }}
+        </script>
+
+        <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Configuration
+  const config = {
+    tshirt: {
+      canvas: { width: 3400, height: 3400 },
+      front: { width: 840, height: 1190, x: 500, y: 700, filename: 'tshirt-front.png' },
+      back: { width: 840, height: 1190, x: 2200, y: 700, filename: 'tshirt-back.png' }
+    }
+  };
+
+  // Elements
+  const container = document.getElementById("product-3d-viewer");
+  const frontUploadInput = document.getElementById("front-upload");
+  const backUploadInput = document.getElementById("back-upload");
+  const frontUploadBtn = document.getElementById("front-upload-btn");
+  const backUploadBtn = document.getElementById("back-upload-btn");
+  const frontDeleteBtn = document.getElementById("front-delete-btn");
+  const backDeleteBtn = document.getElementById("back-delete-btn");
+  const frontCard = document.getElementById("front-card");
+  const backCard = document.getElementById("back-card");
+  const frontPreviewContainer = document.getElementById("front-preview-container");
+  const backPreviewContainer = document.getElementById("back-preview-container");
+  const showMask = document.getElementById("show-mask");
+  const maskText = document.getElementById('maskToggleText');
+  const frontImageStatus = document.getElementById("front-image-status");
+  const backImageStatus = document.getElementById("back-image-status");
+  const submitButton = document.getElementById("submit-design");
+  const submitStatus = document.getElementById("submit-status");
+  const tshirtColorSwatches = document.querySelectorAll('.tshirt-color-swatch');
+  const sizeSelect = document.getElementById('size-select');
+  const quantityInput = document.getElementById('quantity-input');
+  const decrementBtn = document.getElementById('decrement-btn');
+  const incrementBtn = document.getElementById('increment-btn');
+  const addToCartBtn = document.getElementById('add-to-cart');
+  const buyNowBtn = document.getElementById('buy-now');
+
+  const scaleSlider = document.getElementById("scale-slider");
+  const xSlider = document.getElementById("x-slider");
+  const ySlider = document.getElementById("y-slider");
+  const scaleValue = document.getElementById("scale-value");
+  const xValue = document.getElementById("x-value");
+  const yValue = document.getElementById("y-value");
+
+  // Cloudinary config (set via section settings)
+  const cloudinaryConfig = {
+    cloudName: "dqaewlyxk",
+    uploadPreset: "{{ section.settings.cloudinary_unsigned_preset | default: 'unsigned-merch' | escape }}",
+    folder: "{{ section.settings.cloudinary_folder | default: 'customizations' | escape }}"
+  };
+
+  // Auth gating
+  const isLoggedIn = {% if customer %}true{% else %}false{% endif %};
+  const requireLogin = {{ section.settings.require_login | default: true | json }};
+
+  // Sliders
+  const controlState = {
+    front: { scale: 100, x: 0, y: 0 },
+    back: { scale: 100, x: 0, y: 0 }
+  };
+
+  // State
+  let scene, camera, renderer, controls, model;
+  let frontImageTexture = null;
+  let backImageTexture = null;
+  let currentPlacement = 'front';
+  let backgroundColor = '#1D1D1D';
+  let tshirtColor = '#FFFFFF';
+  let selectedColorName = 'White';
+  let selectedSize = sizeSelect ? sizeSelect.value : 'M';
+  let productData = null;
+
+  // Validation
+  if (!container) {
+    console.error('Required elements not found');
+    return;
+  }
+
+  if (typeof THREE === 'undefined') {
+    console.error('Three.js not available');
+    return;
+  }
+
+  // Initialize
+  initScene();
+  setupEventListeners();
+  updateImageStatus();
+  syncSlidersFromState();
+  updateSubmitButtonState();
+  loadProductData();
+
+  function initScene() {
+    // Scene setup
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(backgroundColor);
+    
+    // Camera
+    const aspect = container.clientWidth / container.clientHeight;
+    camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+    camera.position.set(0, 1, 3);
+    
+    // Renderer
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.setClearColor(new THREE.Color(backgroundColor), 1);
+    container.appendChild(renderer.domElement);
+    
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const light = new THREE.DirectionalLight(0xffffff, 0.8);
+    light.position.set(5, 5, 5);
+    light.castShadow = true;
+    scene.add(light);
+    
+    // Controls
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    
+    // Load model
+    loadModel();
+    
+    // Animation loop
+    animate();
+    
+    // Resize handler
+    window.addEventListener('resize', onResize);
+  }
+
+  function loadModel() {
+    const loader = new THREE.GLTFLoader();
+    const modelUrl = "https://cdn.shopify.com/3d/models/e2687e32deae8616/Animated_Walking_Tshirt.glb";
+    
+    loader.load(modelUrl, (gltf) => {
+      model = gltf.scene;
+      
+      // Center and scale
+      const box = new THREE.Box3().setFromObject(model);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 2 / Math.max(size.x, size.y, size.z);
+      
+      model.scale.setScalar(scale);
+      model.position.sub(center.multiplyScalar(scale));
+      
+      scene.add(model);
+      updateModelTexture();
+    }, undefined, (error) => {
+      console.error('Model loading failed:', error);
+      container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">3D Model Loading Failed</div>';
+    });
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (controls) controls.update();
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  function onResize() {
+    const aspect = container.clientWidth / container.clientHeight;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  }
+
+  function createTexture() {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = config.tshirt.canvas.width;
+    canvas.height = config.tshirt.canvas.height;
+    
+    // T-shirt base color
+    ctx.fillStyle = tshirtColor || '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw images
+    drawImageOnCanvas(ctx, 'front');
+    drawImageOnCanvas(ctx, 'back');
+    
+    // Draw masks
+    if (showMask && showMask.checked) {
+      drawMask(ctx, config.tshirt.front, 'red', 'Front Mask');
+      drawMask(ctx, config.tshirt.back, 'blue', 'Back Mask');
+    }
+    
+    return canvas;
+  }
+
+  function drawImageOnCanvas(ctx, side) {
+    const texture = side === 'front' ? frontImageTexture : backImageTexture;
+    if (!texture) return;
+    const mask = config.tshirt[side];
+    const state = controlState[side];
+
+    const scale = parseInt(state.scale) / 100;
+    const xOffset = parseInt(state.x);
+    const yOffset = parseInt(state.y);
+    
+    // Calculate dimensions
+    const imgAspect = texture.image.width / texture.image.height;
+    const maskAspect = mask.width / mask.height;
+    
+    let baseWidth, baseHeight;
+    if (imgAspect > maskAspect) {
+      baseWidth = mask.width;
+      baseHeight = mask.width / imgAspect;
+    } else {
+      baseHeight = mask.height;
+      baseWidth = mask.height * imgAspect;
+    }
+    
+    const drawWidth = baseWidth * scale;
+    const drawHeight = baseHeight * scale;
+    
+    // Position
+    const centerX = mask.x + (mask.width - drawWidth) / 2;
+    const centerY = mask.y + (mask.height - drawHeight) / 2;
+    const drawX = centerX + xOffset;
+    const drawY = centerY + yOffset;
+    
+    // Clip and draw
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mask.x, mask.y, mask.width, mask.height);
+    ctx.clip();
+    ctx.drawImage(texture.image, drawX, drawY, drawWidth, drawHeight);
+    ctx.restore();
+  }
+
+  function drawMask(ctx, mask, color, label) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(mask.x, mask.y, mask.width, mask.height);
+    
+    ctx.fillStyle = color;
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText(label, mask.x + 10, mask.y + 30);
+  }
+
+  function updateModelTexture() {
+    if (!model) return;
+    
+    const canvas = createTexture();
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.flipY = false;
+    
+    model.traverse((child) => {
+      if (child.isMesh) {
+        child.material = new THREE.MeshStandardMaterial({
+          map: texture,
+          roughness: 0.5,
+          metalness: 0.1
+        });
+      }
+    });
+    
+    updateImageStatus();
+    updateSubmitButtonState();
+  }
+
+  function createDownloadImage(side) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const mask = config.tshirt[side];
+    
+    canvas.width = mask.width;
+    canvas.height = mask.height;
+    
+    // Draw image
+    const texture = side === 'front' ? frontImageTexture : backImageTexture;
+    if (texture) {
+      const state = controlState[side];
+      const scale = parseInt(state.scale) / 100;
+      const xOffset = parseInt(state.x);
+      const yOffset = parseInt(state.y);
+      
+      // Calculate dimensions
+      const imgAspect = texture.image.width / texture.image.height;
+      const maskAspect = mask.width / mask.height;
+      
+      let baseWidth, baseHeight;
+      if (imgAspect > maskAspect) {
+        baseWidth = mask.width;
+        baseHeight = mask.width / imgAspect;
+      } else {
+        baseHeight = mask.height;
+        baseWidth = mask.height * imgAspect;
+      }
+      
+      const drawWidth = baseWidth * scale;
+      const drawHeight = baseHeight * scale;
+      
+      // Center and offset
+      const centerX = (mask.width - drawWidth) / 2;
+      const centerY = (mask.height - drawHeight) / 2;
+      const drawX = centerX + xOffset;
+      const drawY = centerY + yOffset;
+      
+      ctx.drawImage(texture.image, drawX, drawY, drawWidth, drawHeight);
+    }
+    
+    return canvas;
+  }
+
+  function downloadImage(side) {
+    const texture = side === 'front' ? frontImageTexture : backImageTexture;
+    if (!texture) {
+      alert(`Please upload a ${side} image first.`);
+      return;
+    }
+    
+    const canvas = createDownloadImage(side);
+    const link = document.createElement('a');
+    link.download = config.tshirt[side].filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function updateImageStatus() {
+    frontImageStatus.textContent = frontImageTexture ? '✅ Image uploaded' : '❌ No image';
+    frontImageStatus.className = frontImageTexture ? 'has-image' : 'no-image';
+    
+    backImageStatus.textContent = backImageTexture ? '✅ Image uploaded' : '❌ No image';
+    backImageStatus.className = backImageTexture ? 'has-image' : 'no-image';
+    updateSubmitButtonState();
+  }
+
+  function setupEventListeners() {
+    // Card selection
+    const selectSide = (side) => {
+      currentPlacement = side;
+      frontCard?.classList.toggle('selected', side === 'front');
+      backCard?.classList.toggle('selected', side === 'back');
+      syncSlidersFromState();
+      updateModelTexture();
+    };
+    frontCard?.addEventListener('click', () => selectSide('front'));
+    backCard?.addEventListener('click', () => selectSide('back'));
+
+    // Upload buttons
+    frontUploadBtn?.addEventListener('click', () => frontUploadInput?.click());
+    backUploadBtn?.addEventListener('click', () => backUploadInput?.click());
+
+    // Image uploads
+    const handleUpload = (file, side) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const textureLoader = new THREE.TextureLoader();
+        textureLoader.load(e.target.result, (texture) => {
+          texture.flipY = false;
+          if (side === 'front') {
+            frontImageTexture = texture;
+          } else {
+            backImageTexture = texture;
+          }
+          selectSide(side);
+          updateModelTexture();
+        });
+      };
+      reader.readAsDataURL(file);
+
+      // ---- Image Preview ----
+      const previewContainer = document.getElementById(`${side}-preview-container`);
+      if (!previewContainer) return;
+
+      // Clear old preview
+      previewContainer.innerHTML = "";
+
+      const img = document.createElement("img");
+
+      const readerForPreview = new FileReader();
+      readerForPreview.onload = function (e) {
+        img.src = e.target.result;
+        img.src = URL.createObjectURL(file);
+        img.onload = () => {
+          // Create dimension element
+          const dimensions = document.createElement("span");
+          dimensions.textContent = `${img.naturalWidth}x${img.naturalHeight}`;
+
+          // Create size element
+          const fileSize = (file.size / 1024 / 1024).toFixed(2);
+          const sizeInfo = document.createElement("span");
+          sizeInfo.textContent = `${fileSize}MB`;
+
+          // Create title element
+          const title = document.createElement("div");
+          title.textContent = file.name;
+
+          // Create wrapper for dimensions and size
+          const infoRow = document.createElement("div");
+          infoRow.appendChild(sizeInfo);
+          infoRow.appendChild(dimensions);
+
+          // Create metadata container
+          const metaContainer = document.createElement("div");
+          metaContainer.appendChild(title);
+          metaContainer.appendChild(infoRow);
+
+          // Append image and metadata to preview container
+          previewContainer.appendChild(img);
+          previewContainer.appendChild(metaContainer);
+        };
+      };
+      readerForPreview.readAsDataURL(file);
+    };
+
+    frontUploadInput?.addEventListener('change', (event) => handleUpload(event.target.files[0], 'front'));
+    backUploadInput?.addEventListener('change', (event) => handleUpload(event.target.files[0], 'back'));
+
+    frontDeleteBtn?.addEventListener('click', () => {
+      frontImageTexture = null;
+      frontUploadInput.value = '';
+      frontPreviewContainer.innerHTML = '';
+      updateModelTexture();
+    });
+    backDeleteBtn?.addEventListener('click', () => {
+      backImageTexture = null;
+      backUploadInput.value = '';
+      backPreviewContainer.innerHTML = '';
+      updateModelTexture();
+    });
+    // Mask visibility
+    if (showMask) {
+      showMask.addEventListener('change', () => {
+        updateModelTexture();
+    
+        if (maskText) {
+          maskText.textContent = showMask.checked ? 'Hide Mask' : 'Show Mask';
+        }
+      });
+    }
+    function updateTrack(range) {
+      const min = +range.min;
+    const max = +range.max;
+    const val = +range.value;
+    const mid = (max + min) / 2;
+
+    // convert value positions to percentages
+    const midPercent = ((mid - min) / (max - min)) * 100;
+    const valPercent = ((val - min) / (max - min)) * 100;
+
+    let left = midPercent;
+    let right = midPercent;
+
+    if (val >= mid) {
+      right = valPercent;
+    } else {
+      left = valPercent;
+    }
+
+    // set track gradient
+    range.style.background = `linear-gradient(to right,
+      #CCCCCC ${left}%,
+      #FFC700 ${left}%,
+      #FFC700 ${right}%,
+      #CCCCCC ${right}%)`;
+    }
+    // Unified slider events
+    scaleSlider?.addEventListener('input', (e) => {
+      controlState[currentPlacement].scale = e.target.value;
+      scaleValue.textContent = e.target.value + '%';
+      updateModelTexture();
+      updateTrack(scaleSlider);
+    });
+    xSlider?.addEventListener('input', (e) => {
+      controlState[currentPlacement].x = e.target.value;
+      xValue.textContent = e.target.value;
+      updateModelTexture();
+      updateTrack(xSlider);
+    });
+    ySlider?.addEventListener('input', (e) => {
+      controlState[currentPlacement].y = e.target.value;
+      yValue.textContent = e.target.value;
+      updateModelTexture();
+      updateTrack(ySlider);
+    });
+
+    // Submit button
+    if (submitButton) {
+      submitButton.addEventListener('click', onSubmitDesign);
+    }
+
+    // Background color swatches
+    const swatches = container.querySelectorAll('.color-swatch');
+    const setBackground = (hex) => {
+      backgroundColor = hex;
+      if (scene) scene.background = new THREE.Color(hex);
+      if (renderer) renderer.setClearColor(new THREE.Color(hex), 1);
+      swatches.forEach((el) => el.classList.toggle('selected', el.dataset.color === hex));
+    };
+    swatches.forEach((el) => {
+      el.addEventListener('click', () => setBackground(el.dataset.color));
+    });
+
+    // T-shirt color selection
+    tshirtColorSwatches.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tshirtColorSwatches.forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        tshirtColor = btn.getAttribute('data-hex');
+        selectedColorName = btn.getAttribute('data-color-name');
+        updateModelTexture();
+        updateSubmitButtonState();
+      });
+    });
+
+    // Size selection
+    sizeSelect?.addEventListener('change', (e) => {
+      selectedSize = e.target.value;
+      updateSubmitButtonState();
+    });
+
+    // Purchase buttons
+    addToCartBtn?.addEventListener('click', onAddToCart);
+    buyNowBtn?.addEventListener('click', onBuyNow);
+  }
+
+  function syncSlidersFromState() {
+    const state = controlState[currentPlacement];
+    if (!state) return;
+    if (scaleSlider) scaleSlider.value = String(state.scale);
+    if (xSlider) xSlider.value = String(state.x);
+    if (ySlider) ySlider.value = String(state.y);
+    if (scaleValue) scaleValue.textContent = state.scale + '%';
+    if (xValue) xValue.textContent = state.x + 'px';
+    if (yValue) yValue.textContent = state.y + 'px';
+  }
+
+  function installFormPropertyInjector() {
+    const productForm = document.querySelector('form[action*="/cart/add"]');
+    if (!productForm) return;
+    productForm.addEventListener('submit', () => {
+      try {
+        const data = getSavedProperties();
+        productForm.querySelectorAll('input[name^="properties["]').forEach((n) => n.remove());
+        Object.keys(data).forEach((key) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = `properties[${key}]`;
+          input.value = String(data[key] ?? '');
+          productForm.appendChild(input);
+        });
+      } catch (e) {
+        // ignore
+      }
+    }, true);
+  }
+
+  function updateSubmitButtonState() {
+    if (!submitButton) return;
+    let message = '';
+    let disabled = false;
+    if (requireLogin && !isLoggedIn) {
+      disabled = true;
+      message = 'Login required to submit.';
+    } else if (!frontImageTexture && !backImageTexture) {
+      disabled = true;
+      message = 'Upload an image to enable submit.';
+    }
+    submitButton.disabled = !!disabled;
+    if (submitStatus) submitStatus.textContent = message;
+    // Enable/disable purchase buttons based on login and variant availability
+    const variantId = getCurrentVariantId();
+    const disablePurchase = (requireLogin && !isLoggedIn) || !variantId;
+    if (addToCartBtn) addToCartBtn.disabled = !!disablePurchase;
+    if (buyNowBtn) buyNowBtn.disabled = !!disablePurchase;
+  }
+
+  async function onSubmitDesign() {
+    if (requireLogin && !isLoggedIn) return;
+    if (!frontImageTexture && !backImageTexture) return;
+    if (!cloudinaryConfig.cloudName || !cloudinaryConfig.uploadPreset) {
+      alert('Cloudinary not configured.');
+      return;
+    }
+    // Basic anti-spam: limit one submit per 10 seconds per browser
+    const now = Date.now();
+    const last = parseInt(localStorage.getItem('design_submit_last_ts') || '0', 10);
+    if (now - last < 10000) {
+      alert('Please wait a moment before submitting again.');
+      return;
+    }
+    localStorage.setItem('design_submit_last_ts', String(now));
+
+    setSubmitting(true, 'Uploading...');
+    try {
+      const uploads = [];
+      if (frontImageTexture) uploads.push(uploadSide('front'));
+      if (backImageTexture) uploads.push(uploadSide('back'));
+      const results = await Promise.all(uploads);
+      const urls = results.reduce((acc, r) => ({ ...acc, [r.side]: r.url }), {});
+
+      const variantId = getCurrentVariantId();
+      if (!variantId) {
+        throw new Error('Variant not found on page');
+      }
+
+      const properties = {};
+      if (urls.front) properties['front_image'] = urls.front;
+      if (urls.back) properties['back_image'] = urls.back;
+
+      await addToCart({ id: variantId, quantity: 1, properties });
+      setSubmitting(false, 'Design saved and added to cart.');
+    } catch (err) {
+      console.error(err);
+      setSubmitting(false, 'Failed to submit. Please try again.');
+    }
+  }
+
+  async function collectDesignProperties() {
+    const properties = {};
+    const uploads = [];
+    if (frontImageTexture) uploads.push(uploadSide('front'));
+    if (backImageTexture) uploads.push(uploadSide('back'));
+    if (uploads.length === 0) return properties;
+    const results = await Promise.all(uploads);
+    const urls = results.reduce((acc, r) => ({ ...acc, [r.side]: r.url }), {});
+    if (urls.front) properties['front_image'] = urls.front;
+    if (urls.back) properties['back_image'] = urls.back;
+    return properties;
+  }
+
+  async function onAddToCart() {
+    if (requireLogin && !isLoggedIn) return;
+    const variantId = getCurrentVariantId();
+    if (!variantId) { alert('Please select a valid color/size.'); return; }
+    try {
+      setSubmitting(true, 'Adding to cart...');
+      const properties = await collectDesignProperties();
+      const quantity = Math.max(1, parseInt(quantityInput?.value || '1', 10) || 1);
+      await addToCart({ id: variantId, quantity, properties });
+      setSubmitting(false, 'Added to cart.');
+    } catch (err) {
+      console.error(err);
+      setSubmitting(false, 'Failed to add to cart.');
+    }
+  }
+
+  async function onBuyNow() {
+    if (requireLogin && !isLoggedIn) return;
+    const variantId = getCurrentVariantId();
+    if (!variantId) { alert('Please select a valid color/size.'); return; }
+    try {
+      setSubmitting(true, 'Processing...');
+      const properties = await collectDesignProperties();
+      const quantity = Math.max(1, parseInt(quantityInput?.value || '1', 10) || 1);
+      await addToCart({ id: variantId, quantity, properties });
+      window.location.href = '/checkout';
+    } catch (err) {
+      console.error(err);
+      setSubmitting(false, 'Failed to start checkout.');
+    }
+  }
+
+  function loadProductData() {
+    try {
+      const el = document.getElementById('product-json');
+      if (el && el.textContent) {
+        productData = JSON.parse(el.textContent);
+      }
+    } catch (e) {
+      productData = null;
+    }
+  }
+
+  function setSubmitting(isSubmitting, message) {
+    if (submitButton) submitButton.disabled = !!isSubmitting;
+    if (submitStatus) submitStatus.textContent = message || '';
+  }
+
+  function getCurrentVariantId() {
+    // Prefer resolving from product JSON and selected options
+    try {
+      if (!productData) {
+        const el = document.getElementById('product-json');
+        if (el && el.textContent) productData = JSON.parse(el.textContent);
+      }
+    } catch (e) {
+      productData = null;
+    }
+    if (productData && productData.variants) {
+      const opts = (productData.options || []).map(o => (o || '').toLowerCase());
+      const match = productData.variants.find((v) => {
+        const o = [v.option1, v.option2, v.option3];
+        let ok = true;
+        for (let i = 0; i < opts.length; i++) {
+          const name = (opts[i] || '').toLowerCase();
+          const val = (o[i] || '').toString();
+          if (name === 'color' && selectedColorName && val !== selectedColorName) { ok = false; break; }
+          if (name === 'size' && selectedSize && val !== selectedSize) { ok = false; break; }
+        }
+        return ok && (!v.requires_selling_plan && v.available !== false);
+      });
+      if (match) return match.id;
+    }
+    // Fallback to product form input
+    const formInput = document.querySelector('form[action*="/cart/add"] input[name="id"], input[name="id"]');
+    if (formInput && formInput.value) return formInput.value;
+    const root = document.querySelector('.product-3d-viewer');
+    if (root && root.dataset && root.dataset.variantId) return root.dataset.variantId;
+    return null;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  async function uploadSide(side) {
+    const canvas = createDownloadImage(side);
+    const blob = await canvasToBlob(canvas);
+    const url = await uploadToCloudinary(blob, side);
+    return { side, url };
+  }
+
+  async function uploadToCloudinary(fileBlob, side) {
+    const url = `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`;
+    const form = new FormData();
+    form.append('upload_preset', cloudinaryConfig.uploadPreset);
+    if (cloudinaryConfig.folder) form.append('folder', cloudinaryConfig.folder);
+    form.append('file', fileBlob, `design-${side}-${Date.now()}.png`);
+    form.append('context', `side=${side}|source=shopify`);
+    const res = await fetch(url, { method: 'POST', body: form });
+    if (!res.ok) throw new Error('Cloudinary upload failed');
+    const data = await res.json();
+    return data.secure_url || data.url;
+  }
+
+  async function addToCart(item) {
+    const res = await fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item)
+    });
+    if (!res.ok) throw new Error('Add to cart failed');
+    return res.json();
+  }
+
+  function preloadSavedDesigns() {}
+
+  function getSavedProperties() {
+    const el = document.getElementById('product-properties-json');
+    try {
+      return el && el.textContent ? JSON.parse(el.textContent) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function renderSavedDesignDisplay() {
+    const container = document.getElementById('design-display');
+    if (!container) return;
+    const props = getSavedProperties();
+    const front = props.front_image;
+    const back = props.back_image;
+    if (!front && !back) {
+      container.innerHTML = 'No saved design yet.';
+      return;
+    }
+    const items = [];
+    if (front) {
+      items.push(`
+        <div class="design-item">
+          <div class="design-label">Front</div>
+          <a href="${front}" target="_blank" rel="noopener">${front}</a>
+          <img src="${front}" alt="Front design" class="design-thumb" />
+        </div>
+      `);
+    }
+    if (back) {
+      items.push(`
+        <div class="design-item">
+          <div class="design-label">Back</div>
+          <a href="${back}" target="_blank" rel="noopener">${back}</a>
+          <img src="${back}" alt="Back design" class="design-thumb" />
+        </div>
+      `);
+    }
+    container.innerHTML = items.join('');
+  }
+
+  decrementBtn.addEventListener('click', () => {
+    quantityInput.stepDown();
+  });
+  
+  incrementBtn.addEventListener('click', () => {
+    quantityInput.stepUp();
+  });
+
+  let accordions = document.getElementsByClassName("accordion");
+  
+
+  for (let i = 0; i < accordions.length; i++) {
+    accordions[i].addEventListener("click", function() {
+      this.classList.toggle("active");
+      var panel = this.nextElementSibling;
+      if (panel.style.display === "block") {
+        panel.style.display = "none";
+      } else {
+        panel.style.display = "block";
+      }
+    });
+  }
+});
+        </script>
+
+        <div class="navigation-buttons">
+          <button type="button" class="prevBtn">უკან</button>
+          <button type="button" class="nextBtn">გაგრძელება</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% stylesheet %}
+  .flex {
+    display: flex;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .kiosk-page-logo {
+    width: 320px;
+    height: 76px;
+    opacity: 1;
+  }
+
+  .product-3d-viewer__container-kiosk {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 60px;
+    width: 100%;
+  }
+
+  .product-3d-viewer__controls.product-3d-viewer__controls-kiosk {
+    padding: 0;
+  }
+
+  .product-3d-viewer__title-kiosk {
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 40px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .product-3d-viewer-kiosk {
+    padding: 0 40px;
+  }
+
+  .slider-boxes {
+    padding: 20px;
+    border: 1px solid #333333;
+    margin-bottom: 30px;
+  }
+
+  .control-group .slider-boxes > label,
+  .control-group .slider-boxes span {
+    font-family: 'BPG Excelsior Caps DejaVu 2010';
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: #ffffff;
+  }
+
+  .control-group .slider-boxes span {
+    width: 57px;
+    text-align: right;
+  }
+
+  .control-group .slider-boxes input[type='range'] {
+    width: 465px;
+    height: 14px;
+    border: unset;
+    background-color: #2C2C2C;
+  }
+
+  .control-group .slider-boxes input[type='range']::-webkit-slider-thumb {
+    width: 53px;
+    height: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg%20width%3D%2253%22%20height%3D%2228%22%20viewBox%3D%220%200%2053%2028%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2253%22%20height%3D%2228%22%20fill%3D%22%23FFC700%22/%3E%3Cpath%20d%3D%22M18.7071%207.29289C19.0976%207.68342%2019.0976%208.31658%2018.7071%208.70711L13.4142%2014L18.7071%2019.2929C19.0976%2019.6834%2019.0976%2020.3166%2018.7071%2020.7071C18.3166%2021.0976%2017.6834%2021.0976%2017.2929%2020.7071L11.2929%2014.7071C10.9024%2014.3166%2010.9024%2013.6834%2011.2929%2013.2929L17.2929%207.29289C17.6834%206.90237%2018.3166%206.90237%2018.7071%207.29289ZM12.7071%207.29289C13.0976%207.68342%2013.0976%208.31658%2012.7071%208.70711L7.41421%2014L12.7071%2019.2929C13.0976%2019.6834%2013.0976%2020.3166%2012.7071%2020.7071C12.3166%2021.0976%2011.6834%2021.0976%2011.2929%2020.7071L5.29289%2014.7071C5.10536%2014.5196%205%2014.2652%205%2014C5%2013.7348%205.10536%2013.4804%205.29289%2013.2929L11.2929%207.29289C11.6834%206.90237%2012.3166%206.90237%2012.7071%207.29289Z%22%20fill%3D%22%230D0D0D%22/%3E%3Cpath%20d%3D%22M33.2929%207.29289C32.9024%207.68342%2032.9024%208.31658%2033.2929%208.70711L38.5858%2014L33.2929%2019.2929C32.9024%2019.6834%2032.9024%2020.3166%2033.2929%2020.7071C33.6834%2021.0976%2034.3166%2021.0976%2034.7071%2020.7071L40.7071%2014.7071C41.0976%2014.3166%2041.0976%2013.6834%2040.7071%2013.2929L34.7071%207.29289C34.3166%206.90237%2033.6834%206.90237%2033.2929%207.29289ZM39.2929%207.29289C38.9024%207.68342%2038.9024%208.31658%2039.2929%208.70711L44.5858%2014L39.2929%2019.2929C38.9024%2019.6834%2038.9024%2020.3166%2039.2929%2020.7071C39.6834%2021.0976%2040.3166%2021.0976%2040.7071%2020.7071L46.7071%2014.7071C46.8946%2014.5196%2047%2014.2652%2047%2014C47%2013.7348%2046.8946%2013.4804%2046.7071%2013.2929L40.7071%207.29289C40.3166%206.90237%2039.6834%206.90237%2039.2929%207.29289Z%22%20fill%3D%22%230D0D0D%22/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    border-radius: unset;
+    margin-top: 0;
+    position: relative;
+    -webkit-appearance: none;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .control-group .slider-boxes  input[type='range']::-webkit-slider-runnable-track {
+    -webkit-appearance: none;
+    height: 24px;
+    background: transparent; /* painted with JS */
+  }
+
+  .control-group .slider-boxes input[type='range']::before {
+    display: none;
+  }
+
+  .language-switcher {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 70px;
+    border: 1px solid #ffffff66;
+    background-color: #ffffff1a;
+    border-radius: 60px;
+    max-width: 320px;
+    margin-top: 24px;
+  }
+  .language-switcher div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Dachi The Lynx';
+    gap: 10px;
+    color: #fff;
+    font-family: Dachi The Lynx;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 24px;
+    line-height: 1;
+    text-align: center;
+  }
+  .language-switcher img {
+    width: 28px;
+    height: 16px;
+  }
+  .language-switcher span {
+    display: block;
+    margin-top: 8px;
+  }
+  .first-tab-overlay {
+    background: linear-gradient(180deg, #000000 5.77%, rgba(0, 0, 0, 0) 50%, #000000 80.77%);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 80%;
+  }
+  .first-tab-content {
+    position: relative;
+    z-index: 9;
+    height: 100%;
+  }
+
+  .first-tab-content h1 {
+    font-family: 'Dachi The Lynx';
+    margin-bottom: 30px;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 100%;
+    text-align: center;
+    color: #fff;
+  }
+  .first-tab-content p {
+    font-family: 'BPG Excelsior Caps DejaVu 2010';
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 100%;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 64px;
+    margin-top: 0;
+  }
+
+  .first-tab-content .nextBtn {
+    font-family: 'Dachi The Lynx';
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 100%;
+    text-align: center;
+    color: #171717;
+    padding: 30px;
+    background-color: #ffc700;
+    border: 4px solid #ffffff33;
+    width: calc(100vw - 80px);
+  }
+  .first-tab-content .nextBtn span {
+    margin-top: 8px;
+    display: inline-block;
+  }
+
+  .stage-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 40px;
+  }
+  .stage-info span {
+    font-weight: 500;
+    font-style: Medium;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    opacity: 0.6;
+    color: #ffffff;
+  }
+  .stage-title {
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: 0%;
+    color: #fff;
+  }
+
+  .select-product {
+    padding: 40px 40px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .first-prev-button {
+    border: 4px solid #ffffff33;
+    width: 100%;
+    padding: 30px;
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 100%;
+    text-align: center;
+    background-color: transparent;
+    color: #ffffff63;
+  }
+
+  .products-list {
+    gap: 20px;
+  }
+
+  .product-kiosk-card {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #333333;
+    align-items: center;
+    padding: 150px 0;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .product-kiosk-card:hover {
+    border-color: #ffc700;
+  }
+
+  .product-kiosk-image {
+    width: 382px;
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .product-kiosk-image-info {
+    width: 860px;
+  }
+
+  .product-kiosk-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-kiosk-title {
+    font-family: 'Dachi The Lynx';
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 100%;
+    color: #fff;
+    text-align: center;
+  }
+
+  .product-content {
+    padding: 40px;
+    display: block;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+  }
+
+  .product-details-image-wrapper {
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .product-details-main-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .product-content .control-group.image-controls {
+    background-color: unset;
+    border: unset;
+    padding: 0;
+    margin-top: 60px;
+  }
+
+  .product-content .control-group.image-controls h4 {
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 28px;
+    line-height: 100%;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .product-content .control-group.image-controls p {
+    font-family: 'BPG Excelsior Caps DejaVu 2010';
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 100%;
+    text-align: center;
+    color: #fff;
+    margin-bottom: 30px;
+  }
+
+  .product-content .control-group.image-controls .color-change-buttons {
+    gap: 16px;
+  }
+  .product-content .control-group.image-controls .color-change-buttons:has(.tshirt-size-swatch) {
+    gap: 30px;
+  }
+  .product-content .control-group.image-controls .tshirt-color-swatch,
+  .product-content .control-group.image-controls .tshirt-size-swatch {
+    width: 490px;
+    height: 120px;
+    border: 1px solid #333333;
+    opacity: 100%;
+    background-color: #1d1d1d;
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 32px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+    color: #fff;
+  }
+
+  .product-content .control-group.image-controls .tshirt-color-swatch img {
+    display: none;
+  }
+
+  .product-content .control-group.image-controls .tshirt-size-swatch {
+    width: 226px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .product-content .control-group.image-controls .tshirt-size-swatch .variant-option__button-label__text {
+    font-weight: 400;
+    font-size: 42px;
+    line-height: 100%;
+    text-align: center;
+    padding: 0;
+  }
+
+  .control-group label .variant-stock-level {
+    font-family: 'BPG Excelsior Caps DejaVu 2010';
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+    color: #fff;
+    opacity: 0.6;
+    padding: 0;
+    border: unset;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .product-content .control-group.image-controls .tshirt-color-swatch.selected,
+  .product-content .control-group.image-controls .tshirt-size-swatch:has(input[type='radio']:checked) {
+    border: 4px solid #ffc700;
+  }
+
+  .navigation-buttons {
+    display: flex;
+    gap: 20px;
+    padding: 40px;
+  }
+
+  .navigation-buttons .prevBtn,
+  .navigation-buttons .nextBtn {
+    border: 4px solid #ffffff33;
+    width: 47%;
+    padding: 30px;
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 100%;
+    text-align: center;
+    background-color: transparent;
+    color: #ffffff63;
+    padding-bottom: 22px;
+  }
+
+  .navigation-buttons .nextBtn {
+    background-color: #ffc700;
+    color: #000000;
+    width: 100%;
+  }
+  /* Style the input fields */
+  input {
+    padding: 10px;
+    width: 100%;
+    font-size: 17px;
+    font-family: Raleway;
+    border: 1px solid #aaaaaa;
+  }
+
+  /* Mark input boxes that gets an error on validation: */
+  input.invalid {
+    background-color: #ffdddd;
+  }
+
+  /* Hide all steps by default: */
+  .tab {
+    padding: 100px 0;
+    display: none;
+    height: 100vh;
+  }
+
+  .side-selector {
+    padding: 0 40px;
+    margin-top: 100px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .front-side-selector,
+  .back-side-selector {
+    padding: 28px 26px;
+    display: flex;
+    justify-content: space-between;
+    border: 4px solid #333333;
+    width: calc((100% - 20px) / 2);
+  }
+
+  .front-side-selector h4,
+  .back-side-selector h4 {
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 100%;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .front-side-selector span,
+  .back-side-selector span {
+    font-family: 'BPG Excelsior Caps DejaVu 2010';
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 100%;
+    color: #ffffff;
+  }
+
+  .upload-front-btn,
+  .upload-back-btn {
+    padding: 20px;
+    background-color: #ffc700;
+    font-family: 'Dachi The Lynx';
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 100%;
+    text-align: center;
+    vertical-align: middle;
+    border: unset;
+    color: #000000;
+  }
+{% endstylesheet %}
+{% javascript %}
+  let currentTab = 0; // Current tab is set to be the first tab (0)
+  let selectedProductId = null;
+
+  // Initialize event listeners
+  function initKioskForm() {
+    let prevBtns = document.getElementsByClassName('prevBtn');
+    let nextBtns = document.getElementsByClassName('nextBtn');
+    let productSelectionTab = document.getElementById('product-selection-tab');
+    let form = document.getElementById('regForm');
+
+    // Add event listeners to all previous buttons
+    for (let i = 0; i < prevBtns.length; i++) {
+      prevBtns[i].addEventListener('click', function () {
+        if (productSelectionTab.classList.contains('remove-product-selection-tab') && i == 1) {
+          nextPrev(-2);
+        } else {
+          nextPrev(-1);
+        }
+      });
+    }
+
+    // Add event listeners to all next buttons
+    for (let i = 0; i < nextBtns.length; i++) {
+      nextBtns[i].addEventListener('click', function () {
+        if (productSelectionTab.classList.contains('remove-product-selection-tab') && i == 0) {
+          nextPrev(2);
+        } else {
+          nextPrev(1);
+        }
+      });
+    }
+
+    // Add input event listeners to all input fields
+    if (form) {
+      let inputs = form.getElementsByTagName('input');
+      for (let i = 0; i < inputs.length; i++) {
+        inputs[i].addEventListener('input', function () {
+          this.className = '';
+        });
+      }
+    }
+
+    // Add click handlers to product cards
+    initProductCardHandlers();
+
+    showTab(currentTab); // Display the current tab
+  }
+
+  function initProductCardHandlers() {
+    let cards = document.getElementsByClassName('product-kiosk-card');
+    for (let i = 0; i < cards.length; i++) {
+      cards[i].addEventListener('click', function () {
+        let productId = this.getAttribute('data-product-id');
+        if (productId) {
+          selectedProductId = productId;
+          nextPrev(1);
+        }
+      });
+    }
+  }
+
+  // Initialize when DOM is ready or if already loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKioskForm);
+  } else {
+    initKioskForm();
+  }
+
+  function showTab(n) {
+    // This function will display the specified tab of the form ...
+    let x = document.getElementsByClassName('tab');
+    let productSelectionTab = document.getElementById('product-selection-tab');
+    x[n].style.display = 'block';
+    if (!productSelectionTab.classList.contains('remove-product-selection-tab')) {
+      // If this is the product details tab, show only the selected product content
+      if (x[n].classList.contains('product-details-tab')) {
+        let productContents = x[n].getElementsByClassName('product-content');
+        for (let j = 0; j < productContents.length; j++) {
+          let productInfo = productContents[j].getAttribute('data-product-info');
+          if (productInfo === selectedProductId) {
+            productContents[j].style.display = 'block';
+          } else {
+            productContents[j].style.display = 'none';
+          }
+        }
+      }
+    } else {
+      if (x[n].classList.contains('product-details-tab')) {
+        let productContents = x[n].getElementsByClassName('product-content');
+        for (let j = 0; j < productContents.length; j++) {
+          productContents[j].style.display = 'block';
+        }
+      }
+    }
+
+    // ... and fix the Previous/Next buttons:
+    let prevBtns = document.getElementsByClassName('prevBtn');
+
+    // Show/hide all previous buttons
+    for (let i = 0; i < prevBtns.length; i++) {
+      if (n == 0) {
+        prevBtns[i].style.display = 'none';
+      } else {
+        prevBtns[i].style.display = 'inline';
+      }
+    }
+  }
+
+  function nextPrev(n) {
+    // This function will figure out which tab to display
+    let x = document.getElementsByClassName('tab');
+    // Exit the function if any field in the current tab is invalid:
+    // Hide the current tab:
+    x[currentTab].style.display = 'none';
+    // Increase or decrease the current tab by 1:
+    currentTab = currentTab + n;
+    // if you have reached the end of the form... :
+    if (currentTab >= x.length) {
+      //...the form gets submitted:
+      document.getElementById('regForm').submit();
+      return false;
+    }
+    // Otherwise, display the correct tab:
+    showTab(currentTab);
+  }
+
+  function fixStepIndicator(n) {
+    // This function removes the "active" class of all steps...
+    let i,
+      x = document.getElementsByClassName('step');
+    for (i = 0; i < x.length; i++) {
+      x[i].className = x[i].className.replace(' active', '');
+    }
+    //... and adds the "active" class to the current step:
+    x[n].className += ' active';
+  }
+
+  const tshirtColorSwatches = document.querySelectorAll('.tshirt-color-swatch');
+  const kioskImageDiv = document.querySelector('.product-kiosk-image-info');
+
+  tshirtColorSwatches.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      // Remove selected from all buttons
+      tshirtColorSwatches.forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      // Get the hidden image inside this button
+      const img = btn.querySelector('img');
+
+      if (img) {
+        // Clone the image so it stays in both places if needed
+        const newImg = img.cloneNode(true);
+        newImg.style.display = 'block'; // ensure visible
+
+        // Clear old image and insert new one
+        kioskImageDiv.innerHTML = '';
+        kioskImageDiv.appendChild(newImg);
+      }
+    });
+  });
+{% endjavascript %}
+{% schema %}
+{
+  "name": "Kiosk",
+  "class": "section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product Selection"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Kiosk",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}

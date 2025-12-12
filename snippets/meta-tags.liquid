@@ -4,10 +4,6 @@
   content="IE=edge"
 >
 <meta
-  name="viewport"
-  content="width=device-width,initial-scale=1"
->
-<meta
   name="view-transition"
   content="same-origin"
 >
@@ -15,7 +11,7 @@
   name="theme-color"
   content=""
 >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 {%- liquid
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin

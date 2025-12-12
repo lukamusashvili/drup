@@ -4,6 +4,19 @@
   assign center = ''
   assign right = ''
 
+  capture actions
+    render 'header-actions'
+  endcapture
+
+  
+  if shop.customer_accounts_enabled
+    assign search_class = 'mobile:hidden'
+  endif
+  
+  capture search
+    render 'search', style: search_style, class: search_class
+  endcapture
+
   if first != blank
     assign left = 'first '
   endif
@@ -64,15 +77,18 @@
               {{ menu }}
             {% when 'localization' %}
               {{ localization }}
-            {% when 'search' %}
-              {{ search }}
             {% when 'mobile_search' %}
               {{ mobile_search }}
-            {% when 'actions' %}
-              {{ actions }}
           {% endcase %}
         {% endunless %}
       {% endfor %}
+
+      {%- if column == 'right' -%}
+        <div class="header-search-actions">
+          {{ search }}
+          {{ actions }}
+        </div> 
+      {%- endif -%}
     </div>
   {%- endif -%}
 {%- endfor -%}

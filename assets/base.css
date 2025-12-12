@@ -2,9 +2,53 @@
   box-sizing: border-box;
 }
 
+/* MabryPro Font - Regular */
+@font-face {
+  font-family: 'MabryPro Regular'; 
+  src: url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Regular.woff2?v=1758732220') format('woff2'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Regular.woff?v=1758732220') format('woff'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Regular.ttf?v=1758732220') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* MabryPro Font - Medium */
+@font-face {
+  font-family: 'MabryPro Medium';
+  src: url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Medium.woff2?v=1758732220') format('woff2'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Medium.woff?v=1758732220') format('woff'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Medium.ttf?v=1758732220') format('truetype');
+  font-weight: 500; /* Medium */
+  font-style: normal;
+}
+
+/* MabryPro Font - Bold */
+@font-face {
+  font-family: 'MabryPro Bold';
+  src: url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Bold.woff2?v=1758732220') format('woff2'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Bold.woff?v=1758732220') format('woff'),
+       url('/https://cdn.shopify.com/s/files/1/0954/2805/1240/files/MabryPro-Bold.ttf?v=1758732220') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Dachi The Lynx';
+  src: url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/dachi-the-lynx-46841546889.woff2?v=1763899544') format('woff2'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/dachi-the-lynx-46841546889.woff?v=1763899544') format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'BPG Excelsior Caps DejaVu 2010';
+  src: url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/bpg_excelsior_caps_dejavu_2010-57031377842.woff2?v=1763901921') format('woff2'),
+       url('https://cdn.shopify.com/s/files/1/0954/2805/1240/files/bpg_excelsior_caps_dejavu_2010-57031377842.woff?v=1763901922') format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
 body {
   color: var(--color-foreground);
-  background: var(--color-background);
+  background: #161616;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -90,6 +134,12 @@ select {
 
 .product-card__content slideshow-component {
   --cursor: pointer;
+  height: 300px;
+}
+.product-card slideshow-component .product-media>img {
+      width: 100%;
+    height: 300px;
+    object-fit: contain;
 }
 
 .predictive-search-results__card .product-card,
@@ -732,7 +782,7 @@ slideshow-component [data-placeholder='true'] * {
 body,
 .paragraph:not(.button),
 .paragraph > * {
-  font-family: var(--font-paragraph--family);
+  font-family: 'MabryPro Regular', sans-serif;
   font-style: var(--font-paragraph--style);
   font-weight: var(--font-paragraph--weight);
   font-size: var(--font-paragraph--size);
@@ -1062,7 +1112,7 @@ ul[product-grid-view='zoom-out'] .card-gallery > img {
 .product-grid-view-zoom-out--details span,
 .product-grid-view-zoom-out--details s {
   font-size: var(--font-size--xs);
-  font-family: var(--font-paragraph--family);
+  font-family: 'MabryPro Regular', sans-serif;
 }
 
 .product-grid-view-zoom-out--details span {
